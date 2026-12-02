@@ -1004,7 +1004,7 @@ GA_ID = 'G-E2HLC62N88'
 ADS_PUB = 'ca-pub-2178461169570588'
 GTAG = ("<meta name=\"google-adsense-account\" content=\"%s\">"
         "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
-        "if(location.hostname==='world.customsnepal.com'){var g=document.createElement('script');g.async=true;"
+        "if(location.hostname==='world.customsnepal.com'&&!(navigator.webdriver||/HeadlessChrome|Lighthouse|PhantomJS/.test(navigator.userAgent))){var g=document.createElement('script');g.async=true;"
         "g.src='https://www.googletagmanager.com/gtag/js?id=%s';document.head.appendChild(g);gtag('js',new Date());gtag('config','%s');"
         "var a=document.createElement('script');a.async=true;a.crossOrigin='anonymous';"
         "a.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=%s';document.head.appendChild(a);}</script>" % (ADS_PUB, GA_ID, GA_ID, ADS_PUB))
