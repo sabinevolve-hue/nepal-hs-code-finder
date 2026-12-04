@@ -42,6 +42,7 @@ GROUPS = [
         (WORLD_SITE + '/', 'World trade ↗', 'Global HS codes and flows', ''),
     ]),
     ('move', 'Move', '🚢', 'Shipping and exporting', [
+        ('/guides', 'Importing guides', 'Steps, documents, valuation and taxes', ''),
         ('/import-rules', 'Import permits', 'Which authority to ask, by HS code', ''),
         ('/shipping', 'Shipping routes', 'Ports, dry ports and transit', ''),
         ('/shipping/track', 'Track a shipment', 'Container, air waybill, courier', ''),
@@ -56,7 +57,7 @@ NAV = [(h, l) for _, _, _, _, items in GROUPS for h, l, _, _ in items]
 # which door lights up for a path that is not itself a menu item
 _GROUP_PREFIX = [('/tariff/2083-84-changes', 'cost'), ('/tariff', 'find'), ('/import-duty', 'find'), ('/faq', 'find'),
                  ('/insights', 'trade'), ('/safta', 'cost'), ('/duty-free', 'cost'), ('/trade-partner', 'trade'), ('/sector', 'trade'), ('/customs-office', 'trade'),
-                 ('/compare', 'trade'), ('/trade', 'trade'), ('/shipping', 'move'), ('/export', 'move'), ('/export-markets', 'move'), ('/the-border', 'move')]
+                 ('/compare', 'trade'), ('/trade', 'trade'), ('/shipping', 'move'), ('/export', 'move'), ('/export-markets', 'move'), ('/the-border', 'move'), ('/guides', 'move')]
 
 
 def group_of(path):

@@ -50,15 +50,16 @@ GSC = os.environ.get('GSC_VERIFICATION', '').strip()
 # FAQ — single source of truth (shared with seo_pages.py and the visible About FAQ)
 FAQ = json.loads((root / 'data' / 'faq.json').read_text(encoding='utf-8'))['faqs']
 
-# JSON-LD graph: Organization + WebSite + SoftwareApplication + FAQPage.
-# The FAQ answers mirror the visible FAQ rendered in index.html (#v-about), so the
-# structured data has matching on-page content. This is the data AI answer engines
+# JSON-LD graph: Organization + WebSite + SoftwareApplication. (The FAQPage left with the in-app About screen in
+# Dec 2026: the FAQ is now shown on /about and /faq, and /faq carries the FAQPage markup.) This is the data AI answer engines
 # (ChatGPT, Claude, Perplexity, Gemini) and Google read to understand and cite the site.
 LD = {
     "@context": "https://schema.org",
     "@graph": [
         {"@type": "Organization", "@id": SITE + "/#org", "name": "Customs Nepal",
          "url": SITE + "/", "logo": OGIMG, "description": DESC,
+         "parentOrganization": {"@type": "Organization", "name": "Evolve Tech Pvt. Ltd.",
+                                "address": {"@type": "PostalAddress", "addressLocality": "Kathmandu", "addressCountry": "NP"}},
          "areaServed": {"@type": "Country", "name": "Nepal"},
          "contactPoint": {"@type": "ContactPoint", "email": "info@customsnepal.com",
                           "contactType": "customer support", "areaServed": "NP",
@@ -81,10 +82,6 @@ LD = {
                          "AI HS code classifier", "Proforma and commercial invoice generator",
                          "Nepal import and export trade data"],
          "publisher": {"@id": SITE + "/#org"}},
-        {"@type": "FAQPage", "@id": SITE + "/#faq", "inLanguage": "en",
-         "isPartOf": {"@id": SITE + "/#website"},
-         "mainEntity": [{"@type": "Question", "name": f["q"],
-                         "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in FAQ]},
     ],
 }
 LD_JSON = json.dumps(LD, ensure_ascii=False).replace('</', '<\\/')

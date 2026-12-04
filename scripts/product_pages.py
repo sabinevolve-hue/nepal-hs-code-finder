@@ -235,6 +235,23 @@ def cost_stack(gen, gen_d, saarc, saarc_d):
     return o + '</div><div class="cs-key"><span><i class="c"></i>Goods (CIF value)</span><span><i class="d"></i>Customs duty</span><span><i class="v"></i>VAT 13%</span></div>'
 
 
+_CONNECT = {'of', 'on', 'with', 'for', 'from', 'by', 'to', 'in', 'at', 'than', 'whether', 'containing', 'excluding', 'including'}
+
+
+def clip_name(name, limit):
+    """textfit.clip_words, except that a cut just before a number does not leave a half phrase: "Adhesives based on
+    polymers of heading [39.01 to 39.13…]" becomes "Adhesives based on polymers" (Dec 2026, AdSense quality pass)."""
+    cut = textfit.clip_words(name, limit)
+    rest = name[len(cut):].lstrip(' ,;:')
+    if not rest or not rest[0].isdigit():
+        return cut
+    words = cut.split(' ')
+    for j in range(len(words) - 1, max(len(words) - 4, 0), -1):
+        if words[j].lower() in _CONNECT and len(' '.join(words[:j])) >= 18:
+            return ' '.join(words[:j]).rstrip(' ,;(-')
+    return cut
+
+
 def product_page(code, row, imp, val):
     name = clean_name(imp[0] if imp and imp[0] else row[1])
     dotted = row[0]
@@ -251,7 +268,7 @@ def product_page(code, row, imp, val):
     if len(nm + ' in Nepal' + tail) <= 65:
         title = nm + ' in Nepal' + tail
     else:   # drop 'in Nepal' before cutting any of the product name
-        title = textfit.clip_words(nm, max(18, 65 - len(tail))) + tail
+        title = clip_name(nm, max(18, 65 - len(tail))) + tail
     gtxt = gen_d if gen_d != '—' else 'the statutory rate'
     stxt = saarc_d if saarc_d != '—' else 'the SAARC rate'
     lead = 'Nepal customs duty on %s (HS %s): %s general, %s with SAFTA, plus 13%% VAT. Landed-cost example and import figures.'

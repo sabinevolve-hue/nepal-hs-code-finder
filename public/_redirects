@@ -90,7 +90,6 @@
 /trade https://world.customsnepal.com/trade 308
 /world https://world.customsnepal.com/ 308
 /search / 200
-/invoice / 200
 /saved / 200
 /account / 200
 /hs/* https://world.customsnepal.com/hs/:splat 308
