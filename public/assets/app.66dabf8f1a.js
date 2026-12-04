@@ -197,6 +197,7 @@ function renderHome(){
       <button class="xcard" data-go="imports"><span class="ic" style="background:#1D81A2">${ic('i-down')}</span><span class="xt"><b>Imports</b><small>What Nepal buys, by product &amp; country</small></span></button>
       <button class="xcard" data-go="exports"><span class="ic" style="background:#2E9E6B">${ic('i-up')}</span><span class="xt"><b>Exports</b><small>What Nepal sells, by product &amp; country</small></span></button>
       <a class="xcard" href="/import-rules"><span class="ic" style="background:#6D4FC2">${ic('i-shield')}</span><span class="xt"><b>Import permits</b><small>Which authority to ask, by HS code</small></span></a>
+      <a class="xcard" href="/guides"><span class="ic" style="background:#0F766E">${ic('i-doc')}</span><span class="xt"><b>Importing guides</b><small>Steps, documents, valuation &amp; taxes</small></span></a>
       <a class="xcard" href="/export"><span class="ic" style="background:#0EA5A0">${ic('i-doc')}</span><span class="xt"><b>Export guides</b><small>How to export carpets, cardamom, tea…</small></span></a>
       <a class="xcard" href="/safta"><span class="ic" style="background:#E0A33E">${ic('i-tag')}</span><span class="xt"><b>SAFTA duty</b><small>Lower duty from South Asia</small></span></a>
       <a class="xcard" href="/shipping"><span class="ic" style="background:#EE8A4B">${ic('i-ship')}</span><span class="xt"><b>Shipping to Nepal</b><small>Gateway ports, routes &amp; transit</small></span></a>
@@ -1585,17 +1586,15 @@ const TITLES = {
   browse: 'Browse the Nepal Customs Tariff 2026/27 | Customs Nepal',
   calc: 'Nepal Import Duty & Landed Cost Calculator 2083/84 | Customs Nepal',
   invoice: 'Proforma & Commercial Invoice Generator | Customs Nepal',
-  saved: 'Saved HS Codes | Customs Nepal',
-  about: 'About Customs Nepal — Nepal HS Code, Customs Tariff & Trade Portal',
-  privacy: 'Privacy Policy | Customs Nepal'
+  saved: 'Saved HS Codes | Customs Nepal'
 };
-const TABPATH = { search:'/', ai:'/ask-ai', stats:'/trade-data', exports:'/exports', imports:'/imports', browse:'/browse', calc:'/calculator', invoice:'/invoice', saved:'/saved', about:'/about', privacy:'/privacy' };
+const TABPATH = { search:'/', ai:'/ask-ai', stats:'/trade-data', exports:'/exports', imports:'/imports', browse:'/browse', calc:'/calculator', invoice:'/invoice', saved:'/saved' };
 let curTab = 'search';
 function go(t, hist){
   curTab = t;
   // hist === 'init': first paint of a route that has its own static page (scripts/app_pages.py) — keep its server <title>
   try { if (hist !== 'init') document.title = TITLES[t] || TITLES.search; } catch(e){}
-  ['search','ai','stats','exports','imports','browse','calc','invoice','saved','about','privacy'].forEach(x => { var el = $('#v-' + x); if (el) el.hidden = x !== t; });
+  ['search','ai','stats','exports','imports','browse','calc','invoice','saved'].forEach(x => { var el = $('#v-' + x); if (el) el.hidden = x !== t; });
   if (t === 'stats') renderStats(); else if (t === 'exports') renderExports(); else if (t === 'imports') renderImports(); else ecClear();
   if (t === 'ai') initAI();
   $$('[data-tab]').forEach(b => { const on = b.dataset.tab === t;      // aria-selected is only valid on tabs: the header button uses aria-current, the logo carries no state
@@ -1618,7 +1617,7 @@ setOrigin(origin);
 initCalc();
 renderResults();
 try { const uq = new URLSearchParams(location.search).get('q'); if (uq && uq.trim()) runQuery(uq.trim()); } catch(e){}
-const PATHS = { '/':'search','/index.html':'search','/search':'search','/ask-ai':'ai','/trade-data':'stats','/exports':'exports','/imports':'imports','/browse':'browse','/calculator':'calc','/invoice':'invoice','/saved':'saved','/about':'about','/privacy':'privacy' };
+const PATHS = { '/':'search','/index.html':'search','/search':'search','/ask-ai':'ai','/trade-data':'stats','/exports':'exports','/imports':'imports','/browse':'browse','/calculator':'calc','/invoice':'invoice','/saved':'saved' };
 const _pt = PATHS[location.pathname];
 if (_pt && _pt !== 'search') go(_pt, 'init');
 window.addEventListener('popstate', function(e){
@@ -1664,7 +1663,7 @@ window.addEventListener('hashchange', function(){                // a #hs- link 
 });
 const h = (location.hash || '').slice(1);
 if (openFromHash()) {}
-else if (!_pt && ['ai','stats','exports','imports','browse','calc','invoice','saved','about','privacy'].includes(h)) go(h);
+else if (!_pt && ['ai','stats','exports','imports','browse','calc','invoice','saved'].includes(h)) go(h);
 // expose a minimal API for the account module (below)
 try { window.CN = { invData, applyExtracted, go, openDetail, BY }; } catch(e){}
 }

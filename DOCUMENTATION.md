@@ -330,6 +330,29 @@ git add scripts/indexnow_state.json && git commit -m "chore: IndexNow state"
 
 *Prepared for Evolve Tech / Audio Visual Solutions Pvt. Ltd. Duty and trade data © Department of Customs, Government of Nepal.*
 
+## AdSense ("low value content", Dec 2026)
+
+Google AdSense (publisher `pub-2178461169570588`, account sabin.evolve@gmail.com) turned customsnepal.com down on
+26 Nov 2026 for **low value content**. About 88% of the sitemap is generated product pages, and the site had no
+standalone About, Contact or Terms page. Its privacy policy also had no advertising disclosure. Changes made in response:
+
+- **Standalone trust pages** (`scripts/trust_pages.py`): `/about` (publisher Evolve Tech Pvt. Ltd., sources, how pages
+  are built and checked, update schedule, corrections, FAQ), `/contact`, `/terms`, `/privacy` (with the AdSense
+  third-party cookie disclosure and opt-out links). `/about` and `/privacy` used to be copies of the app shell with every
+  tool screen hidden in them; the app's About/Privacy screens were removed from `src.html`.
+- **`/invoice`** now has its own static page (`scripts/app_pages.py`) instead of the homepage HTML.
+- **Guides** (`scripts/guides_pages.py`): `/guides` and six written guides (import steps, documents, classification,
+  valuation, clearance, taxes). Figures come from `data/tariff.json` / `data/integrated.json`. Rules are quoted with
+  sources and a review date (`REVIEWED`). Re-read them when the Finance Act, Customs Act 2082 or Customs Regulation 2083
+  changes, and update `REVIEWED`.
+- **Product names** (`scripts/namefix.py`): more source misspellings are repaired, and abbreviations are spelled out
+  (excl → excluding, nes → n.e.s., nprs → not put up for retail sale…). This changes the display only; URLs are unchanged.
+- **Product titles** (`product_pages.clip_name`): a title no longer ends on a half phrase cut before a number.
+- **Not changed:** the import-duty pages stay indexed. They earned 638 clicks and 35.3K impressions in the 3 months to
+  4 Dec 2026, and over 1,000 of them got impressions.
+
+Next: once Google has re-crawled (2–3 weeks after deploy), request a review in AdSense → Sites → customsnepal.com.
+
 ## Cloudflare hosting (moving from Vercel, Nov 2026)
 
 Vercel's free plan allows 1M requests a month and the Vercel sites passed 2M a month (Nov 2026). Both sites in this

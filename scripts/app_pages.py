@@ -1,5 +1,5 @@
 """Real static HTML for the SPA's app routes (/calculator, /imports, /exports, /trade-data, /ask-ai,
-/browse, /about, /privacy).
+/browse, /invoice). /about and /privacy are plain pages now (scripts/trust_pages.py).
 
 Before this, those paths were served the homepage HTML through the catch-all rewrite, with the homepage
 <title>, description and canonical "/" — fixed only after JavaScript ran. Each route now gets its own file
@@ -156,6 +156,13 @@ INTRO_AI = (
     '8-digit codes with reasons and a confidence level, and asks a follow-up question when the description is not '
     'enough. Always confirm the final classification with customs or your clearing agent.</p>' % (NLINES, TARIFF_FY))
 
+INTRO_INVOICE = (
+    '<p>Make a <b>proforma invoice</b> (for opening an LC or getting a quotation approved) or a <b>commercial invoice</b> '
+    '(for clearing the goods) for an import into Nepal. Add the seller, buyer, shipment terms and line items; for each line the '
+    'tool looks up the Nepal HS code and duty in the Customs Tariff %s and shows an estimate of customs duty, 13%% VAT and the '
+    'landed cost. You can also upload a supplier&rsquo;s invoice or a photo of it and let AI read the items. Download the result '
+    'as an Excel workbook. Drafts stay in your browser and are cleared when you close the tab.</p>' % TARIFF_FY)
+
 INTRO_BROWSE = (
     '<p>Browse the Nepal Customs Tariff %s (%s) the way it is printed: 21 sections, 97 chapters, headings and %s '
     '8-digit lines, with the section and chapter legal notes, the General Rules of Interpretation and the export '
@@ -184,17 +191,14 @@ ROUTES = {
                 'Describe your product in English or Nepali and get the likely Nepal HS codes from the Customs Tariff '
                 '%s, ranked with reasons. Free AI HS-code classifier.' % TARIFF_FY,
                 'Find the Nepal HS code with AI', INTRO_AI, 'Ask AI'),
+    '/invoice': ('v-invoice', 'Proforma & Commercial Invoice Maker for Nepal Imports | Customs Nepal',
+                 'Make a proforma or commercial invoice for an import into Nepal, with HS codes, customs duty, 13%% VAT and '
+                 'landed cost for each line. Upload a supplier invoice and let AI read it. Free, Excel download.',
+                 'Proforma &amp; commercial invoice maker', INTRO_INVOICE, 'Invoice'),
     '/browse': ('v-browse', 'Browse the Nepal Customs Tariff %s by Section & Chapter | Customs Nepal' % TARIFF_FY,
                 'Browse the Nepal Customs Tariff %s (%s): sections, chapters, headings and all %s HS code lines, with '
                 'legal notes and the export duty schedule.' % (TARIFF_FY, TARIFF_FY_AD, NLINES),
                 'Browse the Nepal Customs Tariff %s' % TARIFF_FY, INTRO_BROWSE, 'Browse'),
-    '/about': ('v-about', 'About Customs Nepal — Nepal HS Code, Customs Tariff & Trade Portal',
-               'Customs Nepal is a free, independent reference for Nepal HS codes, the Customs Tariff %s, import duty, '
-               'landed cost and trade statistics. Data sources and how the site works.' % TARIFF_FY,
-               None, '', 'About'),
-    '/privacy': ('v-privacy', 'Privacy Policy | Customs Nepal',
-                 'How Customs Nepal handles data: no server database, drafts stay in your browser, cookieless and GA4 '
-                 'analytics, and what is sent to the AI provider.', None, '', 'Privacy'),
 }
 
 INTRO_CSS = ('<style>.route-intro{margin:0 0 var(--s4,24px);font-size:.95rem;line-height:1.55;max-width:72ch}'
@@ -265,7 +269,7 @@ paths = [build(p, *v) for p, v in ROUTES.items()]
 sm_path = pub / 'sitemap.xml'
 sm = sm_path.read_text(encoding='utf-8')
 pri = {'/calculator': '0.9', '/imports': '0.8', '/exports': '0.8', '/trade-data': '0.7', '/ask-ai': '0.7',
-       '/browse': '0.6', '/about': '0.5', '/privacy': '0.3'}
+       '/browse': '0.6', '/invoice': '0.6'}
 rows = ['  <url><loc>%s%s</loc><lastmod>%s</lastmod><changefreq>%s</changefreq><priority>%s</priority></url>'
         % (SITE, p, TODAY, 'yearly' if p == '/privacy' else 'monthly', pri[p]) for p in paths if (SITE + p + '<') not in sm]
 sm = sm.replace('</urlset>', '\n'.join(rows) + '\n</urlset>')

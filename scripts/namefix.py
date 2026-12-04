@@ -29,10 +29,66 @@ FIXES = {
     'chasis': 'chassis', 'acumulators': 'accumulators', 'doss': 'doses', 'colis': 'coils', 'trycycle': 'tricycle',
     'alcohalic': 'alcoholic', 'exceedubg': 'exceeding', 'exced': 'exceeding', 'enginee': 'engine', 'wal': 'wall',
     'soyabean': 'soya bean', 'excel': 'excl', 'sugarm': 'sugar', 'mustards': 'mustard',
+    # reviewed Dec 2026 (AdSense "low value content" pass): misspellings and run-together words in the FTS names
+    'cotto': 'cotton', 'cottion': 'cotton', 'crosheted': 'crocheted', 'crochete': 'crocheted', 'croche': 'crocheted',
+    'croch': 'crocheted', 'croacheted': 'crocheted', 'widt': 'width', 'cirtus': 'citrus', 'wheather': 'whether',
+    'polymides': 'polyamides', 'strengthby': 'strength by', 'circumfer': 'circumference', 'charcol': 'charcoal',
+    'lenthwise': 'lengthwise', 'lenth': 'length', 'singl': 'single', 'brazers': 'blazers', 'footware': 'footwear',
+    'grai': 'grain', 'crosssection': 'cross-section', 'electically': 'electrically', 'contanied': 'contained',
+    'ambulace': 'ambulance', 'vegitables': 'vegetables', 'autic': 'acetic', 'homoenized': 'homogenised',
+    'vermoutn': 'vermouth', 'cigrettee': 'cigarettes', 'celling': 'ceiling', 'chlorid': 'chloride',
+    'polymethul': 'polymethyl', 'celluler': 'cellular', 'pipeswithout': 'pipes without', 'paperin': 'paper in',
+    'weig': 'weight', 'othe': 'other', 'inclfurther': 'incl further', 'exclelectro': 'excl electro',
+    'ciruclar': 'circular', 'pipesa': 'pipes', 'stee': 'steel', 'coppe': 'copper', 'therefo': 'therefor',
+    'harddisk': 'hard disk', 'diagnal': 'diagonal', 'hybride': 'hybrid', 'aparatus': 'apparatus', 'measuing': 'measuring',
+    'vaccum': 'vacuum', 'forzen': 'frozen', 'onorhynchus': 'Oncorhynchus', 'clariaspp': 'Clarias spp',
+    'tenopharyngodon': 'Ctenopharyngodon', 'molluses': 'molluscs', 'moliuscs': 'molluscs', 'capiscum': 'capsicum',
+    'spilt': 'split', 'pistachois': 'pistachios', 'macadamianuts': 'macadamia nuts', 'tangarine': 'tangerine',
+    'execeeding': 'exceeding', 'fruiits': 'fruits', 'immidiate': 'immediate', 'cunnamomum': 'Cinnamomum',
+    'nutmag': 'nutmeg', 'groud': 'ground', 'nither': 'neither', 'powderof': 'powder of', 'prenne': 'perenne',
+    'raddish': 'radish', 'oeoresesins': 'oleoresins', 'cetechu': 'catechu', 'wraper': 'wrapper', 'chemially': 'chemically',
+    'glycerollyes': 'glycerol lyes', 'caramal': 'caramel', 'vineagar': 'vinegar', 'vineger': 'vinegar',
+    'preseved': 'preserved', 'cashewnut': 'cashew nut', 'pinapple': 'pineapple', 'assences': 'essences',
+    'proteinvsubstences': 'protein substances', 'mashsla': 'masala', 'byalcohol': 'by alcohol', 'bgasse': 'bagasse',
+    'calcarcous': 'calcareous', 'sylnite': 'syenite', 'constru': 'construction', 'constructio': 'construction',
+    'sinitered': 'sintered', 'unexpatded': 'unexpanded', 'ferrginous': 'ferruginous', 'manufcture': 'manufacture',
+    'meneral': 'mineral', 'asphat': 'asphalt', 'chemicly': 'chemically', 'oragne': 'orange', 'fluoring': 'fluorine',
+    'chloratesof': 'chlorates of', 'cobaltetc': 'cobalt etc', 'bordes': 'borides', 'exclcarbides': 'excl carbides',
+    'compund': 'compound', 'ethylesters': 'ethyl esters', 'expt': 'except', 'acylic': 'acyclic', 'theirsalts': 'their salts',
+    'derivativ': 'derivatives', 'oxalicacid': 'oxalic acid', 'methoxybenzaldehde': 'methoxybenzaldehyde',
+    'exclwatermelons': 'excl watermelons', 'xclthose': 'excl those', 'titaniumdioxide': 'titanium dioxide', 'absorbant': 'absorbent', 'itres': 'litres',
 }
 PHRASES = [(re.compile(r'^Others Paddy$', re.I), 'Paddy (other)'), (re.compile(r'\bspilt-system\b', re.I), 'split-system'),
            (re.compile(r'\bnon-allo\b', re.I), 'non-alloy'), (re.compile(r'\b360o\b'), '360°'), (re.compile(r'\s+\.$'), ''),
-           (re.compile(r'\(\s+'), '('), (re.compile(r'\s+\)'), ')'), (re.compile(r'\s+,'), ','), (re.compile(r',(?=[A-Za-z])'), ', ')]
+           (re.compile(r'\(\s+'), '('), (re.compile(r'\s+\)'), ')'), (re.compile(r'\s+,'), ','), (re.compile(r',(?=[A-Za-z])'), ', '),
+           # letters split by stray spaces in the source (reviewed Dec 2026)
+           (re.compile(r'\bphos ?p ?orus\b', re.I), 'phosphorus'), (re.compile(r'\br ?evo ?ving\b', re.I), 'revolving'),
+           (re.compile(r'\bovera l\b', re.I), 'overall'), (re.compile(r'\bsa nit ry\b', re.I), 'sanitary'),
+           (re.compile(r'\bsuture s\b', re.I), 'sutures'), (re.compile(r'\btra v lling\b', re.I), 'travelling'),
+           (re.compile(r'\bs orts\b', re.I), 'shorts'), (re.compile(r'\bwoo or\b', re.I), 'wool or'),
+           (re.compile(r'\bei c ric\b', re.I), 'electric'), (re.compile(r'\ban d\b', re.I), 'and'),
+           (re.compile(r'\biro n\b', re.I), 'iron'), (re.compile(r'\bagricul ?tur ?l\b', re.I), 'agricultural'),
+           (re.compile(r'\bma chi ery\b', re.I), 'machinery'), (re.compile(r'\bcros s twill\b', re.I), 'cross twill'),
+           (re.compile(r'\btwil l\b', re.I), 'twill'), (re.compile(r'\btwi l\b', re.I), 'twill'),
+           (re.compile(r'\bextern a\b', re.I), 'external'), (re.compile(r'\bkalee tc\b', re.I), 'kale etc'),
+           (re.compile(r'\bpolyesters aple\b', re.I), 'polyester staple'), (re.compile(r'\bof th genus\b', re.I), 'of the genus'),
+           (re.compile(r'\bno electrically insulated\b', re.I), 'not electrically insulated'),
+           (re.compile(r'\bother primer\b', re.I), 'other primary'), (re.compile(r'\bNON_EDABLE\b'), 'non-edible'),
+           (re.compile(r'\bconcretes ann absolutes\b', re.I), 'concretes and absolutes'), (re.compile(r'\bgor road\b', re.I), 'for road'),
+           (re.compile(r'\breinforced o otherwise\b', re.I), 'reinforced or otherwise'), (re.compile(r'\b(capes, cloaks, etc,) f\b', re.I), r'\1 of'),
+           (re.compile(r'\bvalances o\b', re.I), 'valances of'), (re.compile(r'\bagglomerated f\b', re.I), 'agglomerated of'),
+           (re.compile(r'\bpoly\. vin\. chlorid(e)?\b', re.I), 'polyvinyl chloride')]
+
+# Abbreviations of the trade-statistics names, spelled out for readers (display only, applied last).
+ABBR = [(re.compile(r"\bcont'g\b", re.I), 'containing'), (re.compile(r"\bprep's\b", re.I), 'preparations'),
+        (re.compile(r"\bprod's\b", re.I), 'products'), (re.compile(r"\bsubst's\b", re.I), 'substances'),
+        (re.compile(r"\balc sol's\b", re.I), 'alcoholic solutions'), (re.compile(r"\bsol's\b", re.I), 'solutions'),
+        (re.compile(r"\btransm'n\b", re.I), 'transmission'), (re.compile(r'\bhdgs\b', re.I), 'headings'),
+        (re.compile(r'\bhdg\b', re.I), 'heading'), (re.compile(r'\bnprs\b', re.I), 'not put up for retail sale'),
+        (re.compile(r'\b(?:excl|xcl|exl)\b\.?', re.I), 'excluding'), (re.compile(r'\bincl\b\.?', re.I), 'including'),
+        (re.compile(r'\bnes\b', re.I), 'n.e.s.'), (re.compile(r'=<'), '≤'), (re.compile(r'<='), '≤'), (re.compile(r'>='), '≥'),
+        # "=<05%" in the source is 0.5%, ">015mm" is 0.15 mm: a leading zero after a comparison lost its decimal point
+        (re.compile(r'([≤≥<>]\s*)0(\d+)(?=\s*(?:%|mm|cm|kg|g\b))'), r'\g<1>0.\2')]
 LETTERS = 'abcdefghijklmnopqrstuvwxyz'
 
 
@@ -123,7 +179,10 @@ def fix(name):
     s = re.sub(r'\s+', ' ', s)
     for rx, rep in PHRASES:
         s = rx.sub(rep, s)
-    s = re.sub(r'(\s*\.)+\s*$', '', s)
+    for rx, rep in ABBR:
+        s = rx.sub(rep, s)
+    s = re.sub(r'\b(n\.e\.s)\.(\.)+', r'\1.', s)
+    s = re.sub(r'(?<!n\.e\.s)(\s*\.)+\s*$', '', s)
     return re.sub(r'\s{2,}', ' ', s).strip(' ,;:-')
 
 
