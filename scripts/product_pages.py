@@ -22,6 +22,7 @@ import textfit
 import links
 import family
 import unitvalue
+import minicalc
 from statsfields import IMP_VALUE, IMP_UNIT, IMP_DESC, IMP_PARTNERS, IMP_NPARTNERS, TARIFF_FY, TARIFF_FY_AD, validate_import_rows, slug, clean_name
 
 root = pathlib.Path(__file__).resolve().parents[1]
@@ -312,6 +313,8 @@ def product_page(code, row, imp, val):
                '<div class="extile"><b>%s</b><span>Customs unit</span></div></div>'
                % (esc(gen_d), esc(saarc_d), esc(unit or '—')))
 
+    out.append(minicalc.block(ch2, gen, saarc))   # '' for specific duties and excise chapters
+
     if numeric:
         out.append('<h2 class="sec">Landed cost — worked example</h2>')
         out.append('<p>For a shipment with a <b>CIF value of %s</b> (cost + insurance + freight to the Nepal border), '
@@ -458,3 +461,5 @@ if '</urlset>' in sm:
     sm_path.write_text(sm, encoding='utf-8')
 
 print('product_pages: %d product pages + hub; +%d sitemap URLs' % (len(items), len(paths) + 1))
+
+minicalc.ensure_css(pub / 'seo.css')
