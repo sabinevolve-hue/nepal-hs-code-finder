@@ -20,6 +20,7 @@ pub = root / 'public'
 sys.path.insert(0, str(root / 'scripts'))
 from nav import render_nav, OTHER_SITES
 import links
+import minicalc
 
 TAR = json.loads((root / 'data/tariff.json').read_text(encoding='utf-8'))
 ROWS = TAR['rows']
@@ -264,6 +265,12 @@ for rec in records:
 
     if workblock:
         out.append(workblock)
+    # calculator for the visitor's own value: only when every line this name covers has the same plain rate
+    _lines = [primary] + [r for r in covered if r is not primary]
+    _gens = {rate_num(r[5]) for r in _lines}
+    _saarcs = {rate_num(r[4]) if str(r[4]).strip() != '' else None for r in _lines}
+    if len(_gens) == 1 and all(minicalc.allowed(str(r[0])[:2], rate_num(r[5])) for r in _lines):
+        out.append(minicalc.block(cur_ch, next(iter(_gens)), next(iter(_saarcs)) if len(_saarcs) == 1 else None))
 
     out.append('<h2 class="sec">Which HS code%s %s falls under</h2>' % ('s' if len(covered) > 1 else '', esc(disp.lower())))
     saarc_lower = any(rate_num(r[4]) is not None and rate_num(r[5]) is not None and rate_num(r[4]) < rate_num(r[5]) for r in covered)
@@ -327,6 +334,7 @@ css_path = pub / 'seo.css'
 cur = css_path.read_text(encoding='utf-8') if css_path.exists() else ''
 if '.nepsum{' not in cur:
     css_path.write_text(cur + '\n' + CSS.strip() + '\n', encoding='utf-8')
+minicalc.ensure_css(css_path)
 
 # ---- sitemap ----
 sm_path = pub / 'sitemap.xml'
