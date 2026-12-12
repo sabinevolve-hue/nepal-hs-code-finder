@@ -156,18 +156,18 @@ Customs Nepal is an independent, privately operated reference tool. It is NOT a 
 
 ## Trend for the ten largest partners (imports / exports by fiscal year)
 
-| Country | FY 2079/80 | FY 2080/81 | FY 2081/82 | FY 2082/83 |
-|---|---|---|---|---|
-| India | Rs 10.28 kharba / Rs 1.07 kharba | Rs 9.97 kharba / Rs 1.03 kharba | Rs 10.71 kharba / Rs 2.25 kharba | Rs 12.11 kharba / Rs 2.59 kharba |
-| China | Rs 2.23 kharba / Rs 1.77 arba | Rs 2.99 kharba / Rs 2.59 arba | Rs 3.41 kharba / Rs 2.63 arba | Rs 4.25 kharba / Rs 1.89 arba |
-| Argentina | Rs 24.86 arba / Rs 74 lakh | Rs 12.38 arba / Rs 18 lakh | Rs 99.30 arba / Rs 34 lakh | Rs 1.16 kharba / Rs 1.9 crore |
-| United Arab Emirates | Rs 32.21 arba / Rs 1.08 arba | Rs 29.09 arba / Rs 2.58 arba | Rs 25.34 arba / Rs 3.02 arba | Rs 52.17 arba / Rs 1.84 arba |
-| United States | Rs 19.42 arba / Rs 19.57 arba | Rs 19.48 arba / Rs 17.31 arba | Rs 25.97 arba / Rs 18.32 arba | Rs 32.72 arba / Rs 20.77 arba |
-| Australia | Rs 18.60 arba / Rs 1.61 arba | Rs 15.40 arba / Rs 1.82 arba | Rs 19.85 arba / Rs 1.91 arba | Rs 20.39 arba / Rs 2.12 arba |
-| Indonesia | Rs 41.83 arba / Rs 31.4 crore | Rs 10.66 arba / Rs 29.6 crore | Rs 15.27 arba / Rs 35.9 crore | Rs 22.19 arba / Rs 26.1 crore |
-| Thailand | Rs 11.29 arba / Rs 7.5 crore | Rs 8.66 arba / Rs 9.5 crore | Rs 14.81 arba / Rs 5.3 crore | Rs 18.37 arba / Rs 4.2 crore |
-| Brazil | Rs 5.13 arba / Rs 1.5 crore | Rs 3.94 arba / Rs 10.6 crore | Rs 11.84 arba / Rs 3.6 crore | Rs 17.76 arba / Rs 6.0 crore |
-| Malaysia | Rs 22.41 arba / Rs 31.2 crore | Rs 17.92 arba / Rs 24.0 crore | Rs 14.08 arba / Rs 19.8 crore | Rs 15.51 arba / Rs 24.6 crore |
+| Country | FY 2076/77 | FY 2077/78 | FY 2078/79 | FY 2079/80 | FY 2080/81 | FY 2081/82 | FY 2082/83 |
+|---|---|---|---|---|---|---|---|
+| India | Rs 7.35 kharba / Rs 70.11 arba | Rs 9.72 kharba / Rs 1.06 kharba | Rs 12.00 kharba / Rs 1.55 kharba | Rs 10.28 kharba / Rs 1.07 kharba | Rs 9.97 kharba / Rs 1.03 kharba | Rs 10.71 kharba / Rs 2.25 kharba | Rs 12.11 kharba / Rs 2.59 kharba |
+| China | Rs 1.82 kharba / Rs 1.19 arba | Rs 2.34 kharba / Rs 1.02 arba | Rs 2.65 kharba / Rs 80.9 crore | Rs 2.23 kharba / Rs 1.77 arba | Rs 2.99 kharba / Rs 2.59 arba | Rs 3.41 kharba / Rs 2.63 arba | Rs 4.25 kharba / Rs 1.89 arba |
+| Argentina | Rs 16.02 arba / Rs 15 lakh | Rs 41.94 arba / Rs 20 lakh | Rs 39.65 arba / Rs 15 lakh | Rs 24.86 arba / Rs 74 lakh | Rs 12.38 arba / Rs 18 lakh | Rs 99.30 arba / Rs 34 lakh | Rs 1.16 kharba / Rs 1.9 crore |
+| United Arab Emirates | Rs 18.15 arba / Rs 22.2 crore | Rs 37.14 arba / Rs 35.3 crore | Rs 47.91 arba / Rs 46.0 crore | Rs 32.21 arba / Rs 1.08 arba | Rs 29.09 arba / Rs 2.58 arba | Rs 25.34 arba / Rs 3.02 arba | Rs 52.17 arba / Rs 1.84 arba |
+| United States | Rs 23.55 arba / Rs 9.44 arba | Rs 19.50 arba / Rs 13.79 arba | Rs 50.05 arba / Rs 17.99 arba | Rs 19.42 arba / Rs 19.57 arba | Rs 19.48 arba / Rs 17.31 arba | Rs 25.97 arba / Rs 18.32 arba | Rs 32.72 arba / Rs 20.77 arba |
+| Australia | Rs 4.83 arba / Rs 56.3 crore | Rs 16.43 arba / Rs 1.07 arba | Rs 24.51 arba / Rs 1.17 arba | Rs 18.60 arba / Rs 1.61 arba | Rs 15.40 arba / Rs 1.82 arba | Rs 19.85 arba / Rs 1.91 arba | Rs 20.39 arba / Rs 2.12 arba |
+| Indonesia | Rs 30.81 arba / Rs 12.5 crore | Rs 17.13 arba / Rs 26.7 crore | Rs 53.32 arba / Rs 6.9 crore | Rs 41.83 arba / Rs 31.4 crore | Rs 10.66 arba / Rs 29.6 crore | Rs 15.27 arba / Rs 35.9 crore | Rs 22.19 arba / Rs 26.1 crore |
+| Thailand | Rs 9.37 arba / Rs 5.9 crore | Rs 9.66 arba / Rs 8.3 crore | Rs 11.96 arba / Rs 7.1 crore | Rs 11.29 arba / Rs 7.5 crore | Rs 8.66 arba / Rs 9.5 crore | Rs 14.81 arba / Rs 5.3 crore | Rs 18.37 arba / Rs 4.2 crore |
+| Brazil | Rs 3.49 arba / Rs 2.1 crore | Rs 3.11 arba / Rs 3.1 crore | Rs 12.53 arba / Rs 5.8 crore | Rs 5.13 arba / Rs 1.5 crore | Rs 3.94 arba / Rs 10.6 crore | Rs 11.84 arba / Rs 3.6 crore | Rs 17.76 arba / Rs 6.0 crore |
+| Malaysia | Rs 10.43 arba / Rs 14.7 crore | Rs 9.61 arba / Rs 12.4 crore | Rs 17.02 arba / Rs 11.3 crore | Rs 22.41 arba / Rs 31.2 crore | Rs 17.92 arba / Rs 24.0 crore | Rs 14.08 arba / Rs 19.8 crore | Rs 15.51 arba / Rs 24.6 crore |
 
 ## Top products by partner (ten largest partners, FY 2082/83)
 
