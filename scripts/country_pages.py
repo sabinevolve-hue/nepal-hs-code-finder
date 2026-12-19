@@ -412,9 +412,9 @@ for iso in order:
     _iso = str(c.get('iso') or '').upper()
     if _iso and _iso in WORLD_DEEP.get('countries', {}) and _iso != 'NPL':
         _k = '-'.join(sorted([_iso, 'NPL']))
-        _pair = (' Both directions, product by product: <a href="https://world.customsnepal.com/trade/%s/%s">%s–Nepal trade in US dollars</a>.'
+        _pair = (' Both directions, product by product: <a href="https://www.worldtradescope.com/trade/%s/%s">%s–Nepal trade in US dollars</a>.'
                  % (_k.split('-')[0].lower(), _k.split('-')[1].lower(), esc(name))) if _k in WORLD_DEEP.get('pairs', {}) else ''
-        out.append('<p class="xlink"><b>%s and the rest of the world:</b> <a href="https://world.customsnepal.com%s">every partner and top product of %s, %s</a>.%s</p>'
+        out.append('<p class="xlink"><b>%s and the rest of the world:</b> <a href="https://www.worldtradescope.com%s">every partner and top product of %s, %s</a>.%s</p>'
                    % (esc(name), world_urls.href(_iso), esc(name), WORLD_DEEP.get('year', ''), _pair))
 
     def flows(chs, prods, total, src_label, note, t1, t2, fname, direction):
@@ -568,7 +568,7 @@ for iso in order:
     out.append(other_partners(iso))
     _wp = (root / 'world' / (world_urls.href(iso).lstrip('/') + '.html')).exists()
     out.append('<p class="fineprint">Bilateral figures: Department of Customs, Nepal — FTS FY %s.%s</p>'
-               % (FY, (' Global context on the <a href="https://world.customsnepal.com%s">%s world trade profile</a>.'
+               % (FY, (' Global context on the <a href="https://www.worldtradescope.com%s">%s world trade profile</a>.'
                        % (world_urls.href(iso), esc(name))) if _wp else ''))
     out.append('</div>' + FOOT)
     (pub / 'trade-partner' / (slug + '.html')).write_text(''.join(out), encoding='utf-8')

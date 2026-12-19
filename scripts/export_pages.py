@@ -24,7 +24,12 @@ HSDESC = {s[0]: s[1] for s in HS['subs']}
 ISO = {c['iso']: c['name'] for c in TRADE['countries']}
 
 SITE = 'https://www.customsnepal.com'
-WORLD = 'https://world.customsnepal.com/nepal/exports'   # interactive explorer (world.customsnepal.com owns these pages)
+WORLD = 'https://www.worldtradescope.com/trade/nepal'   # Nepal's trade profile on World Trade Scope (a separate site)
+PAIRS = set(json.load(open(pathlib.Path(__file__).resolve().parent.parent / 'data' / 'world' / 'deep.json', encoding='utf-8'))['pairs'])
+
+def dest_link(iso, label):
+    a, b = sorted([iso, 'NPL'])
+    return ('<a href="https://www.worldtradescope.com/trade/%s/%s">%s</a>' % (a.lower(), b.lower(), label)) if (a + '-' + b) in PAIRS else label
 TODAY = datetime.date.today().isoformat()
 
 def esc(s):
@@ -93,7 +98,7 @@ FOOT = ('<footer><div class="wrap">'
         'the <a href="https://www.customs.gov.np" target="_blank" rel="noopener noreferrer">Department of Customs</a> and the '
         '<a href="https://nepaltradeportal.gov.np" target="_blank" rel="noopener noreferrer">Nepal Trade Information Portal</a> before you ship.</p>'
         '<p><b>Not a government website.</b> Customs Nepal is an independent reference tool, not affiliated with the Government of Nepal.</p>'
-        '<p><a href="/">Home</a> · <a href="/export">Export guides</a> · <a href="' + WORLD + '">Export Explorer</a> · '
+        '<p><a href="/">Home</a> · <a href="/export">Export guides</a> · <a href="/exports">Export statistics</a> · '
         '<a href="/tariff">Tariff</a> · <a href="/faq">FAQ</a> · © customsnepal.com</p>' + OTHER_SITES + '</div></footer>'
         '</body></html>')
 
@@ -220,7 +225,7 @@ def tiles(nep, world, price):
 def dest_list(dests):
     if not dests:
         return '<p>—</p>'
-    rows = ''.join('<li><a href="%s/%s">%s</a> — %s</li>' % (WORLD, iso.lower(), esc(ISO.get(iso, iso)), money(v)) for iso, v in dests)
+    rows = ''.join('<li>%s — %s</li>' % (dest_link(iso, esc(ISO.get(iso, iso))), money(v)) for iso, v in dests)
     return '<ul class="exdest">' + rows + '</ul>'
 
 # ---------------- guide pages ----------------
@@ -249,7 +254,7 @@ for slug in ORDER:
         out.append('<li><b>%s</b> — %s</li>' % (esc(s[0]), esc(s[1])))
     out.append('</ol>')
     out.append('<h2 class="sec">Where Nepal sells it (2024)</h2>%s' % dest_list(dests))
-    out.append('<div class="tools"><a class="btn" href="%s">Open the live Export Explorer</a>'
+    out.append('<div class="tools"><a class="btn" href="%s">Nepal&#39;s trade by partner on World Trade Scope</a>'
                '<a class="btn ghost" href="/#hs-%s">HS %s.%s — duty &amp; classification</a></div>'
                % (WORLD, hs, hs[:4], hs[4:]))
     # related guides
@@ -284,7 +289,7 @@ out = [page_head(title, desc, '/export', bc), crumb_html(bc)]
 out.append('<h1>Nepal export guides</h1>')
 out.append('<p class="lede">Nepal exported about <b>%s</b> of merchandise in 2024. These guides cover its signature '
            'exports — who buys them around the world, the price they fetch, and how to export from Nepal — with a '
-           'live, interactive <a href="%s">Export Explorer</a> for the full country-by-country, product-by-product data.</p>'
+           '<a href="%s">trade profile on World Trade Scope</a> for the full country-by-country data.</p>'
            % (money(tex), WORLD))
 out.append('<div class="exstats">'
            '<div class="extile"><b>%s</b><span>Total exports (2024)</span></div>'
@@ -302,12 +307,12 @@ for slug in ORDER:
                % (slug, g['emoji'], esc(g['name']), money(nep), g['hs'][:4], g['hs'][4:]))
 out.append('</div>')
 out.append('<h2 class="sec">Explore by market</h2>'
-           '<p>Nepal’s biggest export destinations — open any market for every product Nepal ships there:</p>'
+           '<p>Nepal’s biggest export destinations — open any market for what the two countries trade, both ways:</p>'
            '<ul class="exdest">')
 for iso, v in top_dests:
-    out.append('<li><a href="%s/%s">%s</a> — %s</li>' % (WORLD, iso.lower(), esc(ISO.get(iso, iso)), money(v)))
+    out.append('<li>%s — %s</li>' % (dest_link(iso, esc(ISO.get(iso, iso))), money(v)))
 out.append('</ul>')
-out.append('<div class="tools"><a class="btn" href="%s">Open the full Export Explorer</a>'
+out.append('<div class="tools"><a class="btn" href="%s">Nepal on World Trade Scope</a>'
            '<a class="btn ghost" href="/exports">Nepal export statistics</a></div>' % WORLD)
 out.append('</div>' + FOOT)
 (pub / 'export.html').write_text(''.join(out), encoding='utf-8')

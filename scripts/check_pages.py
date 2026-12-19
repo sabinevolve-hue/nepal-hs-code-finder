@@ -9,8 +9,8 @@
 2. Every sitemap URL is a real page (its own file, not the SPA fallback) whose canonical is itself.
 3. Internal links on generated pages resolve to a real file, an SPA route, or a known rewrite —
    unknown paths return 404, so a broken link would be a real 404.
-4. Links to https://world.customsnepal.com/... resolve to a prerendered page in world/, and every generated page
-   with a footer carries the "Our other sites" block (world.customsnepal.com + nepalpublicdata.com).
+4. Links to https://www.worldtradescope.com/... resolve to a prerendered page in world/, and every generated page
+   with a footer carries the "Our other sites" block (www.worldtradescope.com + nepalpublicdata.com).
 
 Run last:  python3 scripts/check_pages.py
 """
@@ -129,9 +129,9 @@ for f in [pub / 'index.html'] + sorted(p for p in pub.rglob('*.html') if 'world'
 for href, where in sorted(bad_links.items()):
     errors.append('broken internal link %s (on %d pages, e.g. %s)' % (href, len(where), where[0]))
 
-# ---------------- 4. links to world.customsnepal.com + "Our other sites" footer ----------------
+# ---------------- 4. links to www.worldtradescope.com + "Our other sites" footer ----------------
 # Links into the world subdomain must hit a prerendered page in world/ (unknown world URLs are real 404s).
-WORLD_SITE = 'https://world.customsnepal.com'
+WORLD_SITE = 'https://www.worldtradescope.com'
 wdir = root / 'world'
 bad_world, no_block = {}, []
 for f in [pub / 'index.html'] + sorted(p for p in pub.rglob('*.html') if 'world' not in p.parts):
