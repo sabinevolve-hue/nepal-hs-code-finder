@@ -21,7 +21,7 @@ def _slug(name):
 
 
 # ---------- trading partners ----------
-_C = json.loads((_root / 'world/data/country.json').read_text(encoding='utf-8'))
+_C = json.loads((_root / 'data/trade/country.json').read_text(encoding='utf-8'))
 _PARTNER = {}          # lower-cased country name (any known spelling) -> iso
 PARTNER_PAGE = {}      # iso -> (href, display name, flag)
 for _iso in _C['order']:

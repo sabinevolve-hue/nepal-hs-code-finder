@@ -29,7 +29,7 @@ from sectors_def import SECTORS, member
 
 
 SRC = 'Source: Department of Customs, Nepal — Foreign Trade Statistics FY %s · customsnepal.com' % FY
-SHAPES = json.loads((root / 'world/data/worldmap.json').read_text(encoding='utf-8')) if (root / 'world/data/worldmap.json').exists() else {}
+SHAPES = json.loads((root / 'data/trade/worldmap.json').read_text(encoding='utf-8')) if (root / 'data/trade/worldmap.json').exists() else {}
 NAT_TAKE = (sum(r[4] for r in S['imports'].values()) / TOT_IMP * 100) if TOT_IMP else 0     # Rs collected per Rs 100, all imports
 DESC = {re.sub(r'\D', '', str(r[0])): ' '.join(str(r[1]).split()) for r in TAR['rows']}
 

@@ -23,8 +23,8 @@ def _slug(name):
 
 
 def load():
-    """{ISO3: slug} for every economy in world/data/trade.json."""
-    cs = json.loads((ROOT / 'world' / 'data' / 'trade.json').read_text(encoding='utf-8'))['countries']
+    """{ISO3: slug} for every economy in data/trade/trade.json."""
+    cs = json.loads((ROOT / 'data' / 'trade' / 'trade.json').read_text(encoding='utf-8'))['countries']
     out = {c['iso']: OVERRIDE.get(c['iso']) or _slug(c['name']) for c in cs}
     assert len(set(out.values())) == len(out), 'two economies share an address name'
     assert not any(len(v) <= 3 or v in RESERVED for v in out.values()), 'an address name clashes with a code or a section'

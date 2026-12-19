@@ -1,7 +1,7 @@
 """Customs-office pages: /customs-offices (hub) and /customs-office/<id> (one per office with trade data).
 
 Build-time, stdlib only. Inputs:
-  world/data/offices_trade.json   trade through each office by year (scripts/customs_offices.py, offline)
+  data/trade/offices_trade.json   trade through each office by year (scripts/customs_offices.py, offline)
   data/offices.json               office directory captured from customs.gov.np (names, location, contacts)
 Every figure is the Department of Customs' own; nothing is estimated. Runs after country_pages.py
 (which writes the chart CSS/JS these pages use).
@@ -12,7 +12,7 @@ from pagekit import esc, money, pub, root
 import links, viz
 import viz_story as story
 
-T = json.loads((root / 'world/data/offices_trade.json').read_text(encoding='utf-8'))
+T = json.loads((root / 'data/trade/offices_trade.json').read_text(encoding='utf-8'))
 DIR = json.loads((root / 'data/offices.json').read_text(encoding='utf-8'))
 FY, YEARS, YTD = T['fy'], T['hist_years'], T.get('ytd')
 norm = lambda s: re.sub(r'[^a-z0-9]', '', str(s or '').lower())

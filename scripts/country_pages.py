@@ -6,7 +6,7 @@ global country profile): the real bilateral figures, what Nepal imports/exports
 with that partner (official Dept. of Customs FTS), the duty/SAFTA treatment, the
 route goods actually take, and an honest opportunity read.
 
-Data: world/data/country.json  (built offline by world_country.py from the DoC
+Data: data/trade/country.json  (built offline by world_country.py from the DoC
 FTS FY 2081/82) + data/tariff.json (duty + SAFTA rate per HS code).
 
 Mirrors seo_pages.py / export_pages.py (same header/nav/canonical/GA/seo.css).
@@ -19,7 +19,7 @@ root = pathlib.Path(__file__).resolve().parents[1]
 pub = root / 'public'
 (pub / 'trade-partner').mkdir(parents=True, exist_ok=True)
 
-CO = json.loads((root / 'world/data/country.json').read_text(encoding='utf-8'))
+CO = json.loads((root / 'data/trade/country.json').read_text(encoding='utf-8'))
 try:
     WORLD_DEEP = json.loads((root / 'data/world/deep.json').read_text(encoding='utf-8'))
     WORLD_DEEP = {'year': WORLD_DEEP.get('year'), 'countries': set(WORLD_DEEP.get('countries', {})), 'pairs': set(WORLD_DEEP.get('pairs', {}))}
@@ -412,9 +412,9 @@ for iso in order:
     _iso = str(c.get('iso') or '').upper()
     if _iso and _iso in WORLD_DEEP.get('countries', {}) and _iso != 'NPL':
         _k = '-'.join(sorted([_iso, 'NPL']))
-        _pair = (' Both directions, product by product: <a href="https://world.customsnepal.com/trade/%s/%s">%s–Nepal trade in US dollars</a>.'
+        _pair = (' Both directions, product by product: <a href="https://www.worldtradescope.com/trade/%s/%s">%s–Nepal trade in US dollars</a>.'
                  % (_k.split('-')[0].lower(), _k.split('-')[1].lower(), esc(name))) if _k in WORLD_DEEP.get('pairs', {}) else ''
-        out.append('<p class="xlink"><b>%s and the rest of the world:</b> <a href="https://world.customsnepal.com%s">every partner and top product of %s, %s</a>.%s</p>'
+        out.append('<p class="xlink"><b>%s and the rest of the world:</b> <a href="https://www.worldtradescope.com%s">every partner and top product of %s, %s</a>.%s</p>'
                    % (esc(name), world_urls.href(_iso), esc(name), WORLD_DEEP.get('year', ''), _pair))
 
     def flows(chs, prods, total, src_label, note, t1, t2, fname, direction):
@@ -566,9 +566,9 @@ for iso in order:
     # related
     out.append('<h2 class="sec">Other trade partners</h2>')
     out.append(other_partners(iso))
-    _wp = (root / 'world' / (world_urls.href(iso).lstrip('/') + '.html')).exists()
+    _wp = iso in world_urls.SLUG      # every economy in data/trade/trade.json has a profile on World Trade Scope
     out.append('<p class="fineprint">Bilateral figures: Department of Customs, Nepal — FTS FY %s.%s</p>'
-               % (FY, (' Global context on the <a href="https://world.customsnepal.com%s">%s world trade profile</a>.'
+               % (FY, (' Global context on the <a href="https://www.worldtradescope.com%s">%s world trade profile</a>.'
                        % (world_urls.href(iso), esc(name))) if _wp else ''))
     out.append('</div>' + FOOT)
     (pub / 'trade-partner' / (slug + '.html')).write_text(''.join(out), encoding='utf-8')
@@ -611,7 +611,7 @@ out.append('</div><section class="cphero"><div class="wrap"><div>'
            '</div><div>%s</div></div></section><div class="wrap">'
            % (len(order), FY, money(timp), money(texp), money(texp - timp), esc(hub_key),
               story.flow('\U0001F30D', 'The world', timp, texp, money(timp), money(texp))))
-_wm = root / 'world/data/worldmap.json'
+_wm = root / 'data/trade/worldmap.json'
 if _wm.exists():
     shapes = json.loads(_wm.read_text(encoding='utf-8'))
     wm = story.worldmap(shapes, {i: countries[i]['imp'] + countries[i]['exp'] for i in countries},

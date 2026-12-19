@@ -236,60 +236,23 @@ Playwright scripts were used per feature (route ECharts/ExcelJS/SheetJS from loc
 - **Trade values look wrong:** remember source is Rs. thousand → page ×1000; 1 Arab = NPR 1 billion.
 - **SSL/"No SSL" warning at Nest Nepal:** ignore — SSL is issued by Vercel (nameservers point to Vercel). Never buy SSL at Nest Nepal.
 
-## 14. world.customsnepal.com (prerendered SPA)
+## 14. World trade data (moved out, Dec 2026)
 
-Separate Vercel project `customsnepal-world` (Root Directory `world`, Framework **Other**, **no build step** —
-it serves the committed files as-is). Every public URL is a **prerendered static page**; the SPA boots on top.
+The world site that used to live here (world.customsnepal.com: `world/`, `world-src/`, `scripts/world_prerender.py`
+and its data scripts) is now **World Trade Scope**, a separate site at https://www.worldtradescope.com with its own
+repository (`sabinevolve-hue/worldtradescope`) and Cloudflare Worker. world.customsnepal.com is a 301 redirect
+(Cloudflare Redirect Rule in the customsnepal.com zone) to the same path on www.worldtradescope.com.
 
-```
-world-src/app.js     SPA source (edit here — NOT world/index.html, which is generated)
-world-src/app.css    SPA styles
-world-src/meta.json  shared data: official sources, product groups, export guides (EXGUIDES)
-world/data/*.json    hs / trade / prod / nepal / nepduty (from world_data.py, world_trade.py, world_products.py, world_nepduty.py)
+What stays in this repository, because customsnepal.com pages read it:
+- `data/trade/` — country.json (Department of Customs partner data, `scripts/world_country.py`), offices_trade.json
+  (`scripts/customs_offices.py`), trade.json, prod.json, hs.json, nepal.json (BACI extracts), worldmap.json
+  (`scripts/world_map.mjs`), route_map.json (`scripts/route_map.mjs`).
+- `data/world/deep.json` (which country pairs World Trade Scope publishes) and `data/world/tariffs/`
+  (`scripts/world_tariffs.py`, used by /export-markets).
+- `scripts/world_urls.py` (country page addresses on World Trade Scope).
 
-python3 scripts/world_prerender.py     # ALWAYS run after editing world-src/* or refreshing world/data/*, then commit world/
-```
-
-What it writes (all committed):
-- `world/index.html` + `world/<route>.html` for all 5,961 routes (`/hs`, `/hs/chapter/NN`, `/hs/code/NNNNNN`, `/trade`,
-  `/trade/<iso3>`, `/trade/product/<group>`, `/nepal`, `/nepal/exports[/<iso3>|/guide/<slug>]`). `cleanUrls` serves
-  them extension-less. Each has its own `<title>`, description, self-canonical, OG, JSON-LD (WebPage + BreadcrumbList +
-  DefinedTerm / Dataset / Article) and the full server-rendered content with plain `<a href>` links.
-- `world/404.html` — unknown URLs get a real **404** (no SPA catch-all rewrite any more).
-- `world/assets/world.<hash>.css|js` — shared, immutable-cached; pages stay ~15 KB each.
-- `world/sitemap.xml` = sitemap **index** → `sitemap-{hubs,product-groups,hs-chapters,countries,nepal-exports,hs-codes}.xml`.
-  `<lastmod>` is honest: `scripts/world_lastmod.json` stores each URL's content hash and the date it last changed.
-- `world/vercel.json` (generated): cleanUrls, no trailing slash, redirects for codes the data links to that HS 2022 lacks.
-
-HS code page titles and descriptions use `textfit.hs_name` (mirrored as `hsName` in app.js): WCO texts put a generic
-noun before the first ';' ("Machinery; for working rubber…"), so the next clause is joined on and the name is cut in
-whole words; titles stay within 65 characters and descriptions within 160, so neither ends in '…'.
-
-Rules: page titles exist twice (`PT` in app.js and `T` in world_prerender.py) and view markup is mirrored in Python —
-change both. On first load the SPA keeps the server-rendered `<head>` (`<meta name="cn-route">`) and waits for the
-per-product JSON before rendering, so there is no flash or layout shift. World pages must not target "hs code nepal"
-(the main site owns it) — Nepal-specific facts link to customsnepal.com.
-
-**`customsnepal.com/world` mount** (`scripts/mount_world.py`, part of `npm run build`): a single SPA shell with CSS/JS
-inlined and **no static canonical** — the SPA sets the canonical to the matching `world.customsnepal.com` URL, so the
-mount never competes with the subdomain.
-
-- `world/llms.txt` and `world/robots.txt` are **hand-maintained** static files (not generated); `world/vercel.json` serves both
-  as `text/plain`. robots.txt keeps search and AI crawlers allowed — never add disallows.
-
-**Site network ("Our other sites").** customsnepal.com, world.customsnepal.com and nepalpublicdata.com form one cluster
-(Nepal data). Every page footer links the two siblings with plain followed links whose anchor is the site's role:
-main site → `OTHER_SITES` in `scripts/nav.py` (static generators) + the footer in `src.html` (SPA/app pages);
-world → `OTHER_SITES` in `scripts/world_prerender.py`. Both llms.txt files end with a "Related sites" section
-(main: generated in `scripts/assemble.py`). Do not link the LED/AV business sites from here. `check_pages.py` fails the
-build if a generated page with a footer lacks the block, or if a link to `https://world.customsnepal.com/...` has no
-prerendered page in `world/`. The main site links world pages on the subdomain directly (nav "World ↗", export guides →
-`/nepal/exports/...`); the `/world` mount stays for old links.
-
-Local check: serve `world/` with any static server that maps `/x` → `x.html` and falls back to `404.html`.
-
-
----
+Links to World Trade Scope open in a new tab (`scripts/cross_site.py`); `check_pages.py` checks they use an
+address that site serves.
 
 ## 15. IndexNow (Bing / Yandex instant indexing)
 

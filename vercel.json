@@ -87,17 +87,17 @@
     {"source": "/trade/country/viet-nam", "destination": "/trade-partner/vietnam", "permanent": true},
     {"source": "/trade/country/zimbabwe", "destination": "/trade-partner/zimbabwe", "permanent": true},
     {"source": "/trade-partner/togo", "destination": "/trade-partners", "permanent": false},
-    {"source": "/hs", "destination": "https://world.customsnepal.com/hs", "permanent": true},
-    {"source": "/hs/:path*", "destination": "https://world.customsnepal.com/hs/:path*", "permanent": true},
-    {"source": "/nepal", "destination": "https://world.customsnepal.com/nepal", "permanent": true},
-    {"source": "/nepal/:path*", "destination": "https://world.customsnepal.com/nepal/:path*", "permanent": true},
+    {"source": "/hs", "destination": "https://www.worldtradescope.com/hs", "permanent": true},
+    {"source": "/hs/:path*", "destination": "https://www.worldtradescope.com/hs/:path*", "permanent": true},
+    {"source": "/nepal", "destination": "/exports", "permanent": true},
+    {"source": "/nepal/:path*", "destination": "/exports", "permanent": true},
     {"source": "/trade/category", "destination": "/trade/categories", "permanent": true},
     {"source": "/trade/country", "destination": "/trade/countries", "permanent": true},
-    {"source": "/trade", "destination": "https://world.customsnepal.com/trade", "permanent": true},
-    {"source": "/trade/product/:slug", "destination": "https://world.customsnepal.com/trade/product/:slug", "permanent": true},
-    {"source": "/trade/:iso([A-Za-z]{3})", "destination": "https://world.customsnepal.com/trade/:iso", "permanent": true},
-    {"source": "/world", "destination": "https://world.customsnepal.com/", "permanent": true},
-    {"source": "/world/:path*", "destination": "https://world.customsnepal.com/:path*", "permanent": true}
+    {"source": "/trade", "destination": "https://www.worldtradescope.com/trade", "permanent": true},
+    {"source": "/trade/product/:slug", "destination": "https://www.worldtradescope.com/trade/product/:slug", "permanent": true},
+    {"source": "/trade/:iso([A-Za-z]{3})", "destination": "https://www.worldtradescope.com/trade/:iso", "permanent": true},
+    {"source": "/world", "destination": "https://www.worldtradescope.com/", "permanent": true},
+    {"source": "/world/:path*", "destination": "https://www.worldtradescope.com/:path*", "permanent": true}
   ],
   "rewrites": [
     {"source": "/(search|invoice|saved|account|ask-ai|trade-data|exports|imports|browse|calculator)", "destination": "/"}

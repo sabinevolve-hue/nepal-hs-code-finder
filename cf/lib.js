@@ -1,4 +1,4 @@
-// Shared helpers for the Cloudflare Workers of customsnepal.com and world.customsnepal.com.
+// Shared helpers for the Cloudflare Workers of customsnepal.com (and, until it moved to its own repository, the world site).
 
 // First regex redirect that matches the path; destination placeholders (:name) take the named groups.
 export function redirectFor(rx, url) {

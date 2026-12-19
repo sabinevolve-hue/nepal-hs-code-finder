@@ -19,7 +19,7 @@ esc = lambda s: html.escape(str(s), quote=True)
 
 def _facts():
     t = json.loads((root / 'data/tariff.json').read_text(encoding='utf-8'))
-    c = json.loads((root / 'world/data/country.json').read_text(encoding='utf-8'))
+    c = json.loads((root / 'data/trade/country.json').read_text(encoding='utf-8'))
     ytd = c.get('ytd') or {}
     return {'tv': t.get('v', ''), 'lines': len(t['rows']), 'fy': c['fy'], 'updated': c.get('updated', ''),
             'ytd': ('FY %s %s' % (ytd.get('fy', ''), ytd.get('label', '').split(' (')[0])) if ytd else '',
@@ -70,8 +70,8 @@ def site_footer(page_sources=''):
              '<a href="https://www.mof.gov.np" target="_blank" rel="noopener noreferrer">mof.gov.np</a>.</p></div>')
     o.append('<div class="sf-bottom"><span>© %d customsnepal.com</span><span><a href="/about">About</a> · <a href="/privacy">Privacy</a> · '
              '<a href="/faq">FAQ</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a></span>'
-             '<p class="other-sites"><b>Our other sites:</b> <a href="%s/">world.customsnepal.com — world HS codes &amp; trade</a> · '
-             '<a href="https://nepalpublicdata.com/">nepalpublicdata.com — Nepal public statistics</a></p>'
+             '<p class="other-sites"><b>Our other sites:</b> <a href="https://nepalpublicdata.com/">nepalpublicdata.com — Nepal public statistics</a> · '
+             '<b>World trade data:</b> <a href="%s/">World Trade Scope</a></p>'
              '<small>Google Analytics counts visits and Google may show ads, both using cookies; nothing you type into the tools is sent to them. See the <a href="/privacy">privacy policy</a>.</small></div>'
              % (datetime.date.today().year, WORLD_SITE))
     o.append('</div></footer>')

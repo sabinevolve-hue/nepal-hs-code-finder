@@ -100,7 +100,7 @@ def fix_names(stats):
 
 
 def fix_country_names(co, stats=None):
-    """Same for world/data/country.json product lists (impP / expP rows are [code, name, value])."""
+    """Same for data/trade/country.json product lists (impP / expP rows are [code, name, value])."""
     look = {}
     if stats is None:
         import json as _json, pathlib as _pl
