@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""customsnepal.com and world.customsnepal.com are two separate sites: a link from one to the other opens in a new tab.
+"""customsnepal.com and worldtradescope.com are two separate sites: a link from one to the other opens in a new tab.
 
 Otherwise the visitor's Back button on one site walks them into the other. Used two ways:
   * world_prerender.py calls new_tab(html, MAIN_RX) on every world page (links to customsnepal.com);
-  * run as the last build step before check_pages.py, it rewrites public/**/*.html (links to world.customsnepal.com).
+  * run as the last build step before check_pages.py, it rewrites public/**/*.html (links to worldtradescope.com).
 Only <a> tags that have no target yet are touched, so running it twice changes nothing.
 """
 import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-WORLD_RX = re.compile(r'<a\b(?![^>]*\btarget=)([^>]*\bhref="https://world\.customsnepal\.com[^"]*"[^>]*)>')
+WORLD_RX = re.compile(r'<a\b(?![^>]*\btarget=)([^>]*\bhref="https://worldtradescope\.com[^"]*"[^>]*)>')
 MAIN_RX = re.compile(r'<a\b(?![^>]*\btarget=)([^>]*\bhref="https://(?:www\.)?customsnepal\.com[^"]*"[^>]*)>')
 
 

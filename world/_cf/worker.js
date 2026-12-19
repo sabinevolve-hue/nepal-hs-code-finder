@@ -1,4 +1,4 @@
-// Cloudflare Worker for world.customsnepal.com. Static files are served by Cloudflare directly and never reach this
+// Cloudflare Worker for worldtradescope.com. Static files are served by Cloudflare directly and never reach this
 // script; it runs only for requests no file matched:
 //   /api/us-trade  -> the same handler Vercel ran (world/api/us-trade.js, copied from world-src/api by
 //                     world_prerender.py), through the Vercel-style adapter in cf/lib.js. It needs the Worker secret

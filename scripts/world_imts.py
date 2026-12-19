@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Latest trade by partner for world.customsnepal.com -> data/world/imts.json.
+"""Latest trade by partner for worldtradescope.com -> data/world/imts.json.
 
 Source: International Monetary Fund, International Trade in Goods by partner country (IMTS, formerly Direction of Trade).
 The IMF collects each economy's own customs figures every month and publishes them in US dollars, converted at the
@@ -41,7 +41,7 @@ def get(iso, counterpart, start, dataonly, end=None):
     url = API % (iso, counterpart, start, ('&detail=dataonly' if dataonly else '') + ('&endPeriod=' + end if end else ''))
     for attempt in range(4):
         try:
-            req = urllib.request.Request(url, headers={'Accept': 'application/vnd.sdmx.data+csv', 'User-Agent': 'world.customsnepal.com data build'})
+            req = urllib.request.Request(url, headers={'Accept': 'application/vnd.sdmx.data+csv', 'User-Agent': 'worldtradescope.com data build'})
             with urllib.request.urlopen(req, timeout=180) as r:
                 return list(csv.DictReader(io.StringIO(r.read().decode('utf-8'))))
         except Exception as e:          # the API answers 404 for an economy with no data

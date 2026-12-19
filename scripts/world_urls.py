@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Addresses for country pages on world.customsnepal.com: the full country name instead of the ISO code.
+"""Addresses for country pages on worldtradescope.com: the full country name instead of the ISO code.
 
   /trade/vnm             -> /trade/vietnam
   /trade/vnm/2023        -> /trade/vietnam/2023
@@ -32,7 +32,7 @@ def load():
 
 
 SLUG = load()
-_RX = re.compile(r'((?:https://world\.customsnepal\.com)?/trade/)([a-z]{3})((?:/\d{4}|/exports/\d{6})?)(?=["\'<\s?#])')
+_RX = re.compile(r'((?:https://worldtradescope\.com)?/trade/)([a-z]{3})((?:/\d{4}|/exports/\d{6})?)(?=["\'<\s?#])')
 _PX = re.compile(r'^/trade/([a-z]{3})((?:/\d{4}|/exports/\d{6})?)$')
 
 

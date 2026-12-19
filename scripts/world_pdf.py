@@ -40,7 +40,7 @@ def main():
             page.goto(f'{HOST}/_brief/{f.name}', wait_until='load'); page.evaluate('document.fonts.ready')
             pdf = page.pdf(format='A4', print_background=True, prefer_css_page_size=True,
                            display_header_footer=True, header_template='<span></span>',
-                           footer_template='<div style="font-size:7.5px;width:100%;text-align:center;color:#58686B">World Trade Data · world.customsnepal.com · page <span class="pageNumber"></span> of <span class="totalPages"></span></div>')
+                           footer_template='<div style="font-size:7.5px;width:100%;text-align:center;color:#58686B">WorldTradeScope · worldtradescope.com · page <span class="pageNumber"></span> of <span class="totalPages"></span></div>')
             (OUT / f'{f.stem}-trade-brief.pdf').write_bytes(pdf); total += len(pdf)
         browser.close()
     print(f'world_pdf: {len(pages)} briefs, {total / 1e6:.1f} MB')

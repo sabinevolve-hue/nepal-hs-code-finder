@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Data for the trade-under-sanctions pages on world.customsnepal.com -> data/world/sanctions.json.
+"""Data for the trade-under-sanctions pages on worldtradescope.com -> data/world/sanctions.json.
 
 These economies do not report complete trade figures, and some stopped part-way (Russia and Belarus reported until 2021).
 To keep one basis across all years, this file holds MIRROR figures only: what every other economy records as its own
@@ -46,7 +46,7 @@ K = lambda v: int(round(v / 1000.0))
 def get(url, accept=None):
     for attempt in range(4):
         try:
-            h = {'User-Agent': 'world.customsnepal.com data build'}
+            h = {'User-Agent': 'worldtradescope.com data build'}
             if accept:
                 h['Accept'] = accept
             with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=300) as r:
@@ -105,7 +105,7 @@ def mirror(iso):
 def raw(url, body=None):
     for attempt in range(5):
         try:
-            h = {'User-Agent': 'world.customsnepal.com data build'}
+            h = {'User-Agent': 'worldtradescope.com data build'}
             if body:
                 h['Content-Type'] = 'application/json'
             with urllib.request.urlopen(urllib.request.Request(url, data=json.dumps(body).encode() if body else None, headers=h), timeout=300) as r:

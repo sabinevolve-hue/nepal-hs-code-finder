@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build world.customsnepal.com data from canonical HS tree + World Bank/WITS trade pulls.
+"""Build worldtradescope.com data from canonical HS tree + World Bank/WITS trade pulls.
 Usage: world_data.py <hs.csv> <raw_dir> <tariff.json> <out_dir>
 Writes <out_dir>/hs.json (Pillar 1) and <out_dir>/trade.json (Pillar 2).
 Network IO is done in the shell (curl); this parser is pure/local."""

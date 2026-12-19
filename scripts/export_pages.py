@@ -24,7 +24,7 @@ HSDESC = {s[0]: s[1] for s in HS['subs']}
 ISO = {c['iso']: c['name'] for c in TRADE['countries']}
 
 SITE = 'https://www.customsnepal.com'
-WORLD = 'https://world.customsnepal.com/nepal/exports'   # interactive explorer (world.customsnepal.com owns these pages)
+WORLD = 'https://worldtradescope.com/nepal/exports'   # interactive explorer (worldtradescope.com owns these pages)
 TODAY = datetime.date.today().isoformat()
 
 def esc(s):

@@ -31,4 +31,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://world.customsnepal.com/sitemap.xml
+Sitemap: https://worldtradescope.com/sitemap.xml

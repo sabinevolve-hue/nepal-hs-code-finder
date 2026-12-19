@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Share images for world.customsnepal.com: build/og/<name>.html (written by world_prerender.py) -> world/og/<name>.jpg.
+"""Share images for worldtradescope.com: build/og/<name>.html (written by world_prerender.py) -> world/og/<name>.jpg.
 
 One 1200x630 JPEG per country profile, plus world.jpg for every other page. Rendered with headless Chromium
 (Playwright) using the site's own stylesheet and fonts, so no network is needed.

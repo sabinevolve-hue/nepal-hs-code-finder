@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Product detail for the earlier BACI years -> data/world/years.json, for the year pages on world.customsnepal.com.
+"""Product detail for the earlier BACI years -> data/world/years.json, for the year pages on worldtradescope.com.
 
 deep.json holds the newest BACI year in full. This file holds, for every older year in the folder and every economy,
 only what a year page shows about products: totals, exports and imports by HS chapter, and the largest products.

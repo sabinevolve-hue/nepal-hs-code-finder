@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'data', 'world', 'more_products.json')
 TOP = 15
 K = lambda v: int(round(v / 1000.0))
-UA = {'User-Agent': 'world.customsnepal.com data build'}
+UA = {'User-Agent': 'worldtradescope.com data build'}
 
 
 def http(url, body=None):

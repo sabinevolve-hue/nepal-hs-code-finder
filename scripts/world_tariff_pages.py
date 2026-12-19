@@ -1,4 +1,4 @@
-"""Import tariff pages for world.customsnepal.com, from official national schedules (data/world/tariffs/<iso>.json).
+"""Import tariff pages for worldtradescope.com, from official national schedules (data/world/tariffs/<iso>.json).
 
   /tariffs              which countries are covered, and why only those
   /tariffs/<country>    one country's schedule: headline figures, the 21 HS sections, a code lookup, the highest duties

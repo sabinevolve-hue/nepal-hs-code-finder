@@ -17,7 +17,7 @@ import datetime, json, os, sys, time, urllib.error, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'data', 'world', 'us_products.json')
-API = 'https://world.customsnepal.com/api/us-trade'
+API = 'https://worldtradescope.com/api/us-trade'
 TOP = 15
 K = lambda v: int(round(v / 1000.0))
 
@@ -27,7 +27,7 @@ def get(flow, period, level):
     url = f'{API}?flow={flow}&time={period}&level={level}'
     for attempt in range(4):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'world.customsnepal.com data build'}), timeout=120) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'worldtradescope.com data build'}), timeout=120) as r:
                 d = json.load(r)
             rows = d.get('rows') or []
             if not rows:

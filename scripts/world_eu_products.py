@@ -28,7 +28,7 @@ K = lambda v: int(round(v / 1000.0))
 def get(url):
     for attempt in range(4):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'world.customsnepal.com data build'}), timeout=240) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'worldtradescope.com data build'}), timeout=240) as r:
                 return list(csv.DictReader(io.StringIO(r.read().decode('utf-8'))))
         except Exception as e:
             if 'HTTP Error 404' in str(e):

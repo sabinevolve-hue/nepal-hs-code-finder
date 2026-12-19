@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Refresh data for world.customsnepal.com.
+# Refresh data for worldtradescope.com.
 #   Pillar 1 (HS tree)      -> world/data/hs.json      via world_data.py
 #   Pillar 2 (global trade) -> world/data/trade.json   via world_trade.py
 # Usage: scripts/world_fetch.sh   (run from repo root)

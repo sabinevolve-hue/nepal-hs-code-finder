@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prerender world.customsnepal.com — one static, indexable HTML document per public route.
+"""Prerender worldtradescope.com — one static, indexable HTML document per public route.
 
 Why: the world site is a client-side SPA. Before this, every URL (even made-up ones) returned the same 72 KB shell
 with a canonical to the home page, and the real title/content only appeared after ~1.9 MB of JSON had loaded, so
@@ -27,7 +27,7 @@ from decimal import Decimal, ROUND_HALF_UP
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 W, SRC = ROOT / 'world', ROOT / 'world-src'
-B = 'https://world.customsnepal.com'
+B = 'https://worldtradescope.com'
 MAIN = 'https://www.customsnepal.com'
 LASTMOD_FILE = ROOT / 'scripts' / 'world_lastmod.json'
 TODAY = datetime.date.today().isoformat()
@@ -129,7 +129,7 @@ def ic(k):
 
 # ---------------------------------------------------------------- titles (mirror PT in world-src/app.js)
 class T:
-    home = staticmethod(lambda: 'World Trade Data: Exports and Imports by Country and Product')
+    home = staticmethod(lambda: 'WorldTradeScope: Exports and Imports by Country and Product')
     hs = staticmethod(lambda: f'World HS Code Finder — Search {len(SUBS):,} HS 2022 Codes')
     chapter = staticmethod(lambda ch, name: f'HS Chapter {ch}: {clip(name, 60)} — HS Codes List')
     trade = staticmethod(lambda: f'Global Trade Data — World Rankings & {len(COUNTRIES)} Country Profiles')
@@ -331,7 +331,7 @@ def v_chapter(ch):
     return main(back('/hs', 'HS finder') + f'''<div class="ph"><p style="margin:0;color:var(--muted);font-size:.85rem">Section {cn[2]} · Chapter {ch}</p><h1 class="h2">{esc(cn[1])}</h1><p>{len(rows)} six-digit codes{" · " + esc(sec[1]) if sec else ""}.</p></div>{body}''')
 
 def nepal_prod(code):
-    return ''      # World Trade Data is global: one country's duty or trade is not shown on product pages
+    return ''      # WorldTradeScope is global: one country's duty or trade is not shown on product pages
     z = NEP.get(code)
     if not z or not (z.get('im') or z.get('ex')): return ''
     p = PROD.get(code); parts = []
@@ -366,7 +366,7 @@ def prod_block(code):
             + src_box('Source', '<p><b>BACI</b> (CEPII) — bilateral trade at HS 6-digit, reconciled from <b>UN Comtrade</b> across ~200 countries; unit values = value ÷ quantity. Current US$.</p>', '2024'))
 
 def landed_block(code):
-    return ''      # World Trade Data is global: one country's duty or trade is not shown on product pages
+    return ''      # WorldTradeScope is global: one country's duty or trade is not shown on product pages
     d = DUTY.get(code)
     if not d or d[0] is None: return ''
     gen = d[0]; saarc = gen if d[1] is None else d[1]
@@ -704,9 +704,9 @@ def crumbs_for(p):
 def url(p):
     return B + ('/' if p == '/' else p)
 
-ORG = {'@type': 'Organization', '@id': B + '/#org', 'name': 'Customs Nepal', 'url': 'https://www.customsnepal.com/',
-       'logo': 'https://www.customsnepal.com/icon-512.png', 'sameAs': ['https://www.customsnepal.com/']}
-WEBSITE = {'@type': 'WebSite', '@id': B + '/#website', 'url': B + '/', 'name': 'World Trade Data', 'alternateName': 'World Trade Data by Customs Nepal',
+ORG = {'@type': 'Organization', '@id': B + '/#org', 'name': 'WorldTradeScope', 'url': B + '/',
+       'logo': B + '/icon-512.png', 'parentOrganization': {'@type': 'Organization', 'name': 'Evolve Tech Pvt. Ltd.'}}
+WEBSITE = {'@type': 'WebSite', '@id': B + '/#website', 'url': B + '/', 'name': 'WorldTradeScope', 'alternateName': 'WorldTradeScope',
            'description': 'International HS codes and global trade data.', 'inLanguage': 'en', 'publisher': {'@id': B + '/#org'},
            'potentialAction': {'@type': 'SearchAction', 'target': {'@type': 'EntryPoint', 'urlTemplate': B + '/hs?q={search_term_string}'},
                                'query-input': 'required name=search_term_string'}}
@@ -862,7 +862,7 @@ def routes():
                [dataset('South Asia (SAARC) merchandise trade ' + str(DV.Y), d, {'@type': 'Place', 'name': 'South Asia'}, str(DV.Y),
                         'https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37', ['SAARC trade', 'South Asia trade', 'intra-regional trade'])], 'regions')
         d = f'{len(DV.pair_keys())} country pairs: what each country sells the other, both directions, with the top products each way ({DV.Y}).'
-        yield ('/about', '', 'About World Trade Data: Goal, Sources and Method', 'What World Trade Data is for, where every figure comes from (BACI, IMF, World Bank, Eurostat and national customs offices), how currencies are converted and how to read the numbers.', DV.about(), 'AboutPage', [], 'hubs')
+        yield ('/about', '', 'About WorldTradeScope: Goal, Sources and Method', 'What WorldTradeScope is for, where every figure comes from (BACI, IMF, World Bank, Eurostat and national customs offices), how currencies are converted and how to read the numbers.', DV.about(), 'AboutPage', [], 'hubs')
         yield ('/trade/pairs', 'pairs', f'Bilateral Trade by Country Pair, {DV.Y}: {len(DV.pair_keys()):,} Pairs', d, DV.pairs_index(), 'CollectionPage', [], 'regions')
         for key in DV.pair_keys():
             a_, b_ = key.split('-'); d = DV.pair_desc(a_, b_)
@@ -952,7 +952,7 @@ def header(k):
                  f'<div class="gnp"><div class="gnh">{esc(hint)}</div>'
                  + ''.join(f'<a href="{h}"><b>{esc(l)}</b><small>{esc(d)}</small></a>' for h, l, d in items) + '</div></details>')
     o.append('</div>' + _nav._NAV_JS)
-    return (f'<header class="bar"><div class="wrap"><a class="logo" href="/" aria-label="World Trade Data, home"><span class="mk">{MARK}</span><span>World Trade Data</span></a>'
+    return (f'<header class="bar"><div class="wrap"><a class="logo" href="/" aria-label="WorldTradeScope, home"><span class="mk">{MARK}</span><span>WorldTradeScope</span></a>'
             f'<nav class="nav topnav" aria-label="Main">{"".join(o)}</nav></div></header>')
 
 def site_footer():
@@ -972,9 +972,9 @@ def site_footer():
         pop2 = ('<div><h2>Country pairs</h2><p>' + ''.join(f'<a href="/trade/{k.split("-")[0].lower()}/{k.split("-")[1].lower()}">{esc(DV.name(k.split("-")[0]))} – {esc(DV.name(k.split("-")[1]))}</a>' for k in ks)
                 + '<a class="sf-more" href="/trade/pairs">All pairs</a></p></div>')
     return ('<footer class="sf"><div class="sf-in"><div class="sf-trust">' + ''.join(f'<div><span aria-hidden="true">{i}</span><b>{esc(b)}</b><small>{esc(s)}</small></div>' for i, b, s in trust) + '</div>'
-            f'<div class="sf-grid"><div class="sf-brand"><a class="sf-logo" href="/"><span class="mark">{MARK}</span>World Trade Data</a>'
+            f'<div class="sf-grid"><div class="sf-brand"><a class="sf-logo" href="/"><span class="mark">{MARK}</span>WorldTradeScope</a>'
             '<p>A free reference to what every country sells and buys, and with whom, built only from published official statistics.</p>'
-            '<p><a href="mailto:info@customsnepal.com">info@customsnepal.com</a></p>'
+            '<p><a href="mailto:info@worldtradescope.com">info@worldtradescope.com</a></p>'
             '<form class="sf-track" role="search" aria-label="Search HS codes" action="/hs" method="get"><input name="q" type="search" autocomplete="off" placeholder="Search a product or HS code" aria-label="Search HS codes"><button type="submit">Search</button></form></div>'
             + cols + '</div>'
             f'<div class="sf-pop"><div><h2>Trade profiles</h2><p>{pop1}</p></div>{pop2}</div>'
@@ -982,8 +982,7 @@ def site_footer():
             'The latest year and the current year: the International Monetary Fund&#39;s trade-by-partner database, which carries each economy&#39;s own customs figures. Long-run totals: World Bank. '
             'Latest product detail: Eurostat for EU members, HM Revenue &amp; Customs for the United Kingdom, and Brazil&#39;s trade ministry. Product names and codes: the Harmonized System, © World Customs Organization. '
             'All values are in current US dollars; each page names its source and year. <a href="/about">About the data and method</a></p></div>'
-            '<div class="sf-bot"><p class="other-sites">World Trade Data is an independent reference published by Evolve Tech Pvt. Ltd. It is not affiliated with any government, CEPII, the IMF, Eurostat, the WCO or the United Nations. '
-            'Also from the publisher: <a href="https://www.customsnepal.com/">customsnepal.com</a> and <a href="https://nepalpublicdata.com/">nepalpublicdata.com</a>.</p></div></div></footer>')
+            '<div class="sf-bot"><p class="other-sites">WorldTradeScope is an independent reference published by Evolve Tech Pvt. Ltd. It is not affiliated with any government, CEPII, the IMF, Eurostat, the WCO or the United Nations.</p></div></div></footer>')
 
 # "Our other sites": the Nepal-data cluster siblings (AI-search / site-network spec) — plain followed links whose anchor is
 # the site's role + domain. Same wording as OTHER_SITES in scripts/nav.py (main site). No links to unrelated sites.
@@ -991,7 +990,7 @@ OTHER_SITES = ('<p style="margin:0 0 6px"><b style="color:var(--fg-2)">Our other
                '<a href="https://www.customsnepal.com/">Nepal HS codes, customs tariff 2083/84 &amp; import-duty calculator — customsnepal.com</a> · '
                '<a href="https://nepalpublicdata.com/">Nepal public statistics: population, budget, trade &amp; places — nepalpublicdata.com</a></p>')
 
-# world.customsnepal.com has its own GA4 property since 15 Nov 2026 ("world.customsnepal.com", property 564366260,
+# worldtradescope.com has its own GA4 property since 15 Nov 2026 ("worldtradescope.com", property 564366260,
 # stream 16342942965), separate from the main site's G-T1FQWWL2VV.
 # This property's Google tag sends a page view by itself on every page load and on every in-app history change, and it
 # ignores send_page_view:false and extra config parameters (tested 15 Nov 2026). So the site sends no page view of its
@@ -1004,7 +1003,7 @@ GA_ID = 'G-E2HLC62N88'
 ADS_PUB = 'ca-pub-2178461169570588'
 GTAG = ("<meta name=\"google-adsense-account\" content=\"%s\">"
         "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
-        "if(location.hostname==='world.customsnepal.com'&&!(navigator.webdriver||/HeadlessChrome|Lighthouse|PhantomJS/.test(navigator.userAgent))){var g=document.createElement('script');g.async=true;"
+        "if(location.hostname==='worldtradescope.com'&&!(navigator.webdriver||/HeadlessChrome|Lighthouse|PhantomJS/.test(navigator.userAgent))){var g=document.createElement('script');g.async=true;"
         "g.src='https://www.googletagmanager.com/gtag/js?id=%s';document.head.appendChild(g);gtag('js',new Date());gtag('config','%s');"
         "var a=document.createElement('script');a.async=true;a.crossOrigin='anonymous';"
         "a.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=%s';document.head.appendChild(a);}</script>" % (ADS_PUB, GA_ID, GA_ID, ADS_PUB))
@@ -1014,7 +1013,7 @@ def document(seo_head, k, app_html, css_href, js_href, robots='index,follow,max-
     gtag = GTAG
     return (f'<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             f'<!--seo-->\n{seo_head}\n<!--/seo-->\n<meta name="robots" content="{robots}">\n<meta name="theme-color" content="#0C2530">\n'
-            f'<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="https://www.customsnepal.com/icon-180.png">\n'
+            f'<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="/icon-180.png">\n'
             f'<link rel="preload" href="/assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/archivo-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>\n'
             f'<link rel="stylesheet" href="{css_href}">\n{gtag}\n{js}\n</head>\n<body>\n{header(k)}\n<div id="app"><!--app-->{app_html}<!--/app--></div>\n{site_footer()}\n</body>\n</html>\n')
 
@@ -1026,10 +1025,10 @@ def cite_box(p, p2, title, lm):
     when = datetime.date.fromisoformat(lm).strftime('%-d %B %Y') if re.fullmatch(r'\d{4}-\d\d-\d\d', str(lm)) else str(lm)
     embed = ''
     if '/og/world.jpg' not in img and img.startswith(B):
-        code = f'<a href="{url}"><img src="{img}" alt="{t}" width="600" style="max-width:100%;height:auto"></a><br>Source: <a href="{url}">World Trade Data</a>'
+        code = f'<a href="{url}"><img src="{img}" alt="{t}" width="600" style="max-width:100%;height:auto"></a><br>Source: <a href="{url}">WorldTradeScope</a>'
         embed = f'<p class="gk">Embed this card on your site</p><textarea readonly rows="4" aria-label="HTML code to embed this card" onfocus="this.select()">{esc(code)}</textarea>'
     return (f'<details class="cite"><summary>Cite or embed this page</summary><p class="gk">Citation</p>'
-            f'<p class="citet">World Trade Data. &ldquo;{t}.&rdquo; {url} (updated {when}).</p>{embed}'
+            f'<p class="citet">WorldTradeScope. &ldquo;{t}.&rdquo; {url} (updated {when}).</p>{embed}'
             f'<p class="fine">You may quote these figures and use this card with a link to this page. The data comes from the sources named above; please credit them as well.</p></details>')
 
 
@@ -1038,7 +1037,7 @@ def og_image(p):
     m = re.match(r'^/trade/([a-z]{3})(?:/\d{4})?$', p)
     if m and DV and DV.years_of(m[1].upper()) and m[1].upper() in CBYISO:
         return f'{B}/og/{m[1]}.jpg'
-    return f'{B}/og/world.jpg' if (DV and DV.latest_year()[0]) else 'https://www.customsnepal.com/og.png'
+    return f'{B}/og/world.jpg' if (DV and DV.latest_year()[0]) else B + '/icon-512.png'
 
 
 def seo_head(p, title, desc, page_type, extra_ld, lastmod):
@@ -1048,10 +1047,10 @@ def seo_head(p, title, desc, page_type, extra_ld, lastmod):
     page = {'@type': page_type, '@id': u + '#webpage', 'url': u, 'name': title, 'description': desc, 'inLanguage': 'en',
             'isPartOf': {'@id': B + '/#website'}, 'breadcrumb': {'@id': u + '#breadcrumb'}, 'dateModified': lastmod}
     ld = json.dumps({'@context': 'https://schema.org', '@graph': [page, bc] + extra_ld}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-    title, desc = textfit.fit_title(title, 65, brand=' — World Trade Data'), textfit.fit_desc(desc, 160)
+    title, desc = textfit.fit_title(title, 65, brand=' — WorldTradeScope'), textfit.fit_desc(desc, 160)
     t, d = esc(title), esc(desc)
     return (f'<title>{t}</title>\n<meta name="description" content="{d}">\n<link rel="canonical" href="{u}">\n<meta name="cn-route" content="{p}">\n'
-            f'<meta property="og:site_name" content="World Trade Data"><meta property="og:type" content="website"><meta property="og:url" content="{u}">'
+            f'<meta property="og:site_name" content="WorldTradeScope"><meta property="og:type" content="website"><meta property="og:url" content="{u}">'
             f'<meta property="og:title" content="{t}"><meta property="og:description" content="{d}"><meta property="og:image" content="{og_image(p)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">\n'
             f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{og_image(p)}">\n'
             f'<script type="application/ld+json">{ld}</script>')
@@ -1071,7 +1070,7 @@ def page_404(css_href):
 <p class="fine" style="margin-top:var(--s4)">Looking for Nepal's own tariff, duty and taxes? Use <a href="{MAIN}/">customsnepal.com</a>.</p>''')
     hint = ("<script>(function(){var m=location.pathname.match(/(\\d{6})/)||location.pathname.match(/(\\d{4})/);if(!m)return;var c=m[1],h=document.getElementById('hint');"
             "h.innerHTML=c.length===6?'Looking for HS '+c.slice(0,4)+'.'+c.slice(4)+'? <a href=\"/hs/code/'+c+'\">Open /hs/code/'+c+'</a> or <a href=\"/hs?q='+c+'\">search '+c+'</a>.':'<a href=\"/hs?q='+c+'\">Search HS codes starting '+c+'</a>.';h.style.display='';})();</script>")
-    head = '<title>Page not found — World HS Codes & Trade</title>\n<meta name="description" content="This page does not exist on world.customsnepal.com.">'
+    head = '<title>Page not found — World HS Codes & Trade</title>\n<meta name="description" content="This page does not exist on worldtradescope.com.">'
     return document(head, '', body, css_href, None, robots='noindex,follow').replace('</body>', hint + '\n</body>')
 
 # ---------------------------------------------------------------- build
@@ -1209,7 +1208,7 @@ def main_build():
         for c in COUNTRIES:
             if DV.has(c['iso']):
                 (bdir / (c['iso'].lower() + '.html')).write_text(
-                    f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{esc(c["name"])}: trade brief | World Trade Data</title>'
+                    f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{esc(c["name"])}: trade brief | WorldTradeScope</title>'
                     f'<link rel="stylesheet" href="{assets["css"]}"><style>{world_deep.BRIEF_CSS}</style></head><body class="brief">{world_urls.nice_html(DV.brief(c))}</body></html>', encoding='utf-8')
     odir = ROOT / 'build' / 'og'; shutil.rmtree(odir, ignore_errors=True); odir.mkdir(parents=True)
     if DV and DV.latest_year()[0]:

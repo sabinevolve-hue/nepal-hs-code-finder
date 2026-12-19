@@ -41,7 +41,7 @@
     var inp = document.getElementById('cmadd');
     if (inp) inp.addEventListener('change', function () { var v = inp.value.trim().toLowerCase(); var s = D.order.filter(function (k) { return D.c[k].n.toLowerCase() === v; })[0]; if (s && sel.indexOf(s) < 0) { sel.push(s); setUrl(sel); render(); } });
     root.querySelectorAll('[data-rm]').forEach(function (b) { b.addEventListener('click', function () { var s = sel.filter(function (k) { return k !== b.getAttribute('data-rm'); }); if (!s.length) return; setUrl(s); render(); }); });
-    document.title = sel.map(function (s) { return D.c[s].n; }).join(' vs ') + ': trade compared — World Trade Data';
+    document.title = sel.map(function (s) { return D.c[s].n; }).join(' vs ') + ': trade compared — WorldTradeScope';
   }
   fetch('/data/compare.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { D = d; render(); })
     .catch(function () { root.innerHTML = '<p class="fine">The comparison data could not be loaded. Check your connection and <a href="/compare">try again</a>.</p>'; });

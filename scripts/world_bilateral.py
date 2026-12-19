@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build data/world/deep.json — the bilateral layer behind the deep country profiles and country-pair pages on
-world.customsnepal.com.
+worldtradescope.com.
 
 Source: BACI (CEPII), HS 2022, reconciled from UN Comtrade. Columns t,i,j,k,v,q: year, exporter, importer, HS6,
 value (thousand USD), quantity (tonnes). One row per exporter-importer-product, so nothing here is estimated: every

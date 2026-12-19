@@ -1,4 +1,4 @@
-// Vercel serverless function for world.customsnepal.com: US trade in goods by product, from the U.S. Census Bureau.
+// Vercel serverless function for worldtradescope.com: US trade in goods by product, from the U.S. Census Bureau.
 //
 // Why it exists: the Census API needs a key. The key lives ONLY in this project's environment (CENSUS_API_KEY) and is
 // added to the request here, so it is never in the repository, in a browser, or in the data-refresh scripts.

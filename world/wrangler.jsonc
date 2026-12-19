@@ -1,4 +1,4 @@
-// Cloudflare Workers hosting for world.customsnepal.com (Workers Builds root directory: world).
+// Cloudflare Workers hosting for worldtradescope.com (Workers Builds root directory: world).
 // Static files are served directly (free, unlimited); _cf/worker.js runs only for requests no file matched.
 // _redirects and _headers here are generated from vercel.json by scripts/cf_config.py.
 {

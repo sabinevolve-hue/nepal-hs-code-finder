@@ -3,7 +3,7 @@
 
 Sites:
   www.customsnepal.com    sitemap public/sitemap.xml,  key file public/<key>.txt
-  world.customsnepal.com  sitemap world/sitemap.xml (a sitemap index; its child sitemaps are read too),
+  worldtradescope.com  sitemap world/sitemap.xml (a sitemap index; its child sitemaps are read too),
                           key file world/<key>.txt
 
 How "changed" is decided: every sitemap URL is mapped to the built file that serves it (public/<path>.html,
@@ -33,7 +33,7 @@ BATCH = 10_000
 NS = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
 SITES = {
     'www':   {'host': 'www.customsnepal.com',   'dir': ROOT / 'public', 'sitemap': 'sitemap.xml'},
-    'world': {'host': 'world.customsnepal.com', 'dir': ROOT / 'world',  'sitemap': 'sitemap.xml'},
+    'world': {'host': 'worldtradescope.com', 'dir': ROOT / 'world',  'sitemap': 'sitemap.xml'},
 }
 DATE = re.compile(rb'\b20\d\d-[01]\d-[0-3]\d\b')
 

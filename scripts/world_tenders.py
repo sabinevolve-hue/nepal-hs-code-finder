@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'data', 'world', 'tender_places.json')
 TYPES = 'Invitation for Bids^Request for Expression of Interest^Invitation for Prequalification^General Procurement Notice'
 u = 'https://search.worldbank.org/api/v2/procnotices?' + urllib.parse.urlencode(dict(format='json', rows=0, fct='project_ctry_name_exact', notice_type_exact=TYPES))
-with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'world.customsnepal.com data build'}), timeout=120) as r:
+with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'worldtradescope.com data build'}), timeout=120) as r:
     f = json.load(r)['facets']['project_ctry_name_exact']
 names = sorted({v['name'].strip() for v in f.values() if v.get('name') and v.get('count', 0) >= 20 and v['name'].strip().lower() not in ('world', 'multi-regional', '')})
 with open(OUT, 'w', encoding='utf-8') as fh:

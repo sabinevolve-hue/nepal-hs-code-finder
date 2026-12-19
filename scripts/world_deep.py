@@ -1,4 +1,4 @@
-"""Deep country profiles, country-pair pages and the South Asia hub for world.customsnepal.com.
+"""Deep country profiles, country-pair pages and the South Asia hub for worldtradescope.com.
 
 Rendered by scripts/world_prerender.py from data/world/deep.json (built by scripts/world_bilateral.py from BACI).
 These pages are static: they ship without the SPA script, so what a crawler sees is exactly what a person sees.
@@ -400,8 +400,8 @@ class Views:
             return self.table([what, str(yv), 'Share'], rows) if rows else ''
         prods = lambda lst, total, what: self.table([what, str(self.Y), 'Share'], [(e(h['clip'](h['hs_desc'](r[0]), 58)) + f' <small class="hsc">{h["fmt_code"](r[0])}</small>', self.usd(r[1]), self.share(r[1], total)) for r in lst[:8]]) if lst else ''
         tm_x = self.treemap(d.get('xc') or [], BX, 'exp', c['name'], 'exports'); tm_m = self.treemap(d.get('mc') or [], BM, 'imp', c['name'], 'imports')
-        url = 'world.customsnepal.com' + self.h['chref'](iso)
-        return (f'<header class="bh"><div><span class="bm">{h["MARK"]}</span><b>World Trade Data</b></div><span>Trade brief · {url}</span></header>'
+        url = 'worldtradescope.com' + self.h['chref'](iso)
+        return (f'<header class="bh"><div><span class="bm">{h["MARK"]}</span><b>WorldTradeScope</b></div><span>Trade brief · {url}</span></header>'
                 f'<h1>{c["flag"]} {nm}: trade brief</h1>'
                 f'<p class="bsub">{"Customs figures for " + str(I["full"]) + (" and " + str(I["cur"]) + " to date" if I.get("cur") else "") + "; products" if ys else "Reconciled figures"} for {self.Y}; long-run totals. Prepared {self.h["TODAY"]}.</p>'
                 + lead + self.highlights(iso, v)
@@ -417,7 +417,7 @@ class Views:
                 f'<li><b>Long-run totals:</b> World Bank, merchandise exports and imports, current US dollars.</li>'
                 f'<li>The two sources use different methods and can give different totals for the same year. Compare like with like.</li>'
                 f'<li>Product classification: Harmonized System, © World Customs Organization.</li></ul>'
-                f'<p>World Trade Data is an independent reference published by Evolve Tech Pvt. Ltd. It is not affiliated with any government, the IMF, the WCO or the United Nations. '
+                f'<p>WorldTradeScope is an independent reference published by Evolve Tech Pvt. Ltd. It is not affiliated with any government, the IMF, the WCO or the United Nations. '
                 f'Free to share with attribution. The live page, with every partner and product, is at {url}.</p></section>')
 
     def about(self):
@@ -431,10 +431,10 @@ class Views:
                ('World Customs Organization', 'The Harmonized System product classification (HS 2022)', 'The names and codes of products.', '© WCO'),
                ('European Central Bank', 'Monthly average exchange rates', 'Used only to convert euro and sterling figures to US dollars.', 'ECB reuse policy')]
         srcl = '<div class="absrc">' + ''.join(f'<div><b>{a}</b><p><span>Used for</span>{b}.</p><p><span>What it is</span>{c_}</p><p><span>Terms</span>{d_}</p></div>' for a, b, c_, d_ in src) + '</div>'
-        return h['main'](h['back']('/', 'Home') + '<div class="ph"><h1 class="h2">About World Trade Data</h1>'
+        return h['main'](h['back']('/', 'Home') + '<div class="ph"><h1 class="h2">About WorldTradeScope</h1>'
                          '<p>What this site is for, where every figure comes from, and how far to trust it.</p></div>'
                          '<section class="gsec"><h2>The goal</h2><p class="gk">Trade statistics are public, but they are scattered across agencies, published in different currencies and formats, and hard to read. '
-                         f'World Trade Data puts them in one place and shows, for each of {n_c} economies, what it sells, what it buys and with whom, in plain words and charts. It is free, needs no sign-in and carries no advertising.</p>'
+                         f'WorldTradeScope puts them in one place and shows, for each of {n_c} economies, what it sells, what it buys and with whom, in plain words and charts. It is free, needs no sign-in and carries no advertising.</p>'
                          '<p class="gk">The site does not produce statistics of its own. Every number is taken from a published official source, named on the page where it appears, with the year it refers to.</p></section>'
                          '<section class="gsec"><h2>Where the figures come from</h2>' + srcl + '</section>'
                          '<section class="gsec"><h2>How to read the numbers</h2><ul class="abl">'
@@ -447,12 +447,11 @@ class Views:
                          f'<section class="gsec"><h2>How often it is updated</h2><p class="gk">The latest-year figures are refreshed monthly. The detailed partner and product year moves forward once a year, when CEPII publishes a new BACI release, usually in January. '
                          f'Latest-year figures on this build were retrieved on {self.IM_DATE}. Earlier years are kept on the site as new ones are added.</p></section>'
                          '<section class="gsec"><h2>Using the figures</h2><p class="gk">You may quote and share anything here. Please name the original source shown on the page, for example '
-                         '&ldquo;Source: BACI (CEPII), via World Trade Data&rdquo;. Each country profile has a PDF trade brief you can download and pass on.</p>'
+                         '&ldquo;Source: BACI (CEPII), via WorldTradeScope&rdquo;. Each country profile has a PDF trade brief you can download and pass on.</p>'
                          '<p class="gk">Nothing here is advice. For a business or legal decision, check the figure with the source agency.</p></section>'
-                         '<section class="gsec"><h2>Who publishes it</h2><p class="gk">World Trade Data is published by Evolve Tech Pvt. Ltd., a private company based in Kathmandu, Nepal, which also publishes '
-                         '<a href="https://www.customsnepal.com/">customsnepal.com</a> and <a href="https://nepalpublicdata.com/">nepalpublicdata.com</a>. '
+                         '<section class="gsec"><h2>Who publishes it</h2><p class="gk">WorldTradeScope is published by Evolve Tech Pvt. Ltd., a private company based in Kathmandu, Nepal. '
                          'It is an independent reference and is not affiliated with, or endorsed by, any government, CEPII, the IMF, Eurostat, the World Customs Organization or the United Nations.</p>'
-                         '<p class="gk">Found a mistake, or a figure that does not match its source? Write to <a href="mailto:info@customsnepal.com">info@customsnepal.com</a> with the page address. Corrections are made at the next build.</p></section>')
+                         '<p class="gk">Found a mistake, or a figure that does not match its source? Write to <a href="mailto:info@worldtradescope.com">info@worldtradescope.com</a> with the page address. Corrections are made at the next build.</p></section>')
 
     def pair_latest(self, a, b):
         """What each side reports selling the other in the latest complete year and the current year to date."""
@@ -1054,7 +1053,7 @@ class Views:
             big = f'<h1>Who sells what to whom</h1><p class="os">Exports and imports of {len(tot)} economies, {y}</p>'
             stats = ('<div class="og3">' + f'<div><b class="x">{self.usd(WX)}</b><span>Goods exported, {y}</span></div>'
                      + ''.join(f'<div><b>{h["CBYISO"][k]["flag"]} {self.usd(tot[k][0])}</b><span>{e(self.name(k))}</span></div>' for k in top) + '</div>')
-        return (f'<div class="og"><div class="ob"><span>{h["MARK"]}</span><b>World Trade Data</b><i>world.customsnepal.com</i></div>{big}{stats}</div>')
+        return (f'<div class="og"><div class="ob"><span>{h["MARK"]}</span><b>WorldTradeScope</b><i>worldtradescope.com</i></div>{big}{stats}</div>')
 
     # ---------- trade under sanctions: economies whose trade is read from their partners' records
     # Programme names are as listed by the US Treasury (OFAC) on the retrieval date below; UN committee where one exists.
@@ -1606,7 +1605,7 @@ class Views:
                          '<p class="ans">Each link opens the World Bank&#39;s procurement search for that name in a new tab. There you can narrow by notice type, category (goods, works, consulting services) and date, and open the full notice with its documents and deadline.</p>'
                          f'<section class="gsec"><h2>Notices by country or region</h2><p class="gk">{len(tp["places"])} places with World Bank procurement notices. Names are the World Bank&#39;s own.</p>{grid}'
                          '<p class="fine"><a href="https://projects.worldbank.org/en/projects-operations/procurement?srce=notices" target="_blank" rel="noopener">All notices, every country</a></p></section>'
-                         '<section class="gsec"><h2>How to read this page</h2><p>World Trade Data does not run these tenders, does not copy the notices and cannot answer questions about them. The search is by name, so a few results may mention a country without being for it; check the country shown on each notice. '
+                         '<section class="gsec"><h2>How to read this page</h2><p>WorldTradeScope does not run these tenders, does not copy the notices and cannot answer questions about them. The search is by name, so a few results may mention a country without being for it; check the country shown on each notice. '
                          'Only projects financed by the World Bank are covered; other lenders and national tenders are not. Always confirm the deadline on the notice itself.</p></section>'
                          + h['src_box']('Source', f'<p>List of places: <b>World Bank</b>, Procurement Notices, licensed under Creative Commons Attribution 4.0, read on {e(tp.get("checked", ""))}. The notices themselves are on the World Bank site.</p>', 'Links'))
 
@@ -2109,7 +2108,7 @@ h2.h{font-size:1.15rem;margin:var(--s6) 0 var(--s3)}
 '''
 
 
-# World Trade Data: the site's own look (sea-chart ink, teal for exports, buoy orange for imports; Archivo headings).
+# WorldTradeScope: the site's own look (sea-chart ink, teal for exports, buoy orange for imports; Archivo headings).
 SHELL_CSS = '''
 @font-face{font-family:"IBM Plex Sans";font-weight:400;font-style:normal;font-display:swap;src:url(/assets/fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"IBM Plex Sans";font-weight:600;font-style:normal;font-display:swap;src:url(/assets/fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2")}

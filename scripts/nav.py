@@ -5,9 +5,9 @@ Single source of truth so the menu bar is identical on every static page AND
 matches the app shell: assemble.py injects the same menu into src.html. Change GROUPS here only.
 """
 
-# world.customsnepal.com is its own site (the canonical copy of every world page); link it directly
+# worldtradescope.com is its own site (the canonical copy of every world page); link it directly
 # rather than via the customsnepal.com/world SPA mount.
-WORLD_SITE = 'https://world.customsnepal.com'
+WORLD_SITE = 'https://worldtradescope.com'
 
 # ---------------------------------------------------------------------------------------------------
 # Four doors instead of thirteen tabs. ONE definition drives the header on every static page (render_nav)
@@ -135,9 +135,9 @@ def cur(path, h):
 
 # Footer "Our other sites" block — the sibling sites of the Nepal-data cluster (see the AI-search / site-network
 # spec): plain followed links, anchor = the site's role + domain, max 3-4 links. Same text in the SPA footer
-# (src.html) and on world.customsnepal.com (scripts/world_prerender.py FOOTER). No links to the LED/AV sites.
+# (src.html) and on worldtradescope.com (scripts/world_prerender.py FOOTER). No links to the LED/AV sites.
 OTHER_SITES_LINKS = [
-    (WORLD_SITE + '/', 'World HS codes &amp; global trade data by country and product — world.customsnepal.com'),
+    (WORLD_SITE + '/', 'World HS codes &amp; global trade data by country and product — worldtradescope.com'),
     ('https://nepalpublicdata.com/', 'Nepal public statistics: population, budget, trade &amp; places — nepalpublicdata.com'),
 ]
 # The "Explore" lines (trade partners + duty-by-product-name) ride in the same constant so every main-site

@@ -120,7 +120,7 @@ const clipWords=(s,n)=>{ s=String(s).split(/\s+/).filter(Boolean).join(' '); if(
 const hsPhrase=d=>{ const p=String(d).split(/\s+/).join(' ').split(';').map(x=>x.trim()).filter(Boolean); if(!p.length) return ''; let o=p[0]; for(const x of p.slice(1)) o+=(HS_JOIN.has(x.split(' ')[0].toLowerCase())?' ':', ')+x; return o; };
 const hsName=(d,n)=>{ const f=hsPhrase(d); let o=clipWords(f,n); if(o!==f){ o=o.replace(/(\s+(of a kind|of a|a kind)(\s+used)?(\s+primarily|\s+solely|\s+principally)?|\s+used(\s+primarily|\s+solely)?|\s+with(\s+a|\s+an)?)$/i,'').replace(/[\s,;:(\-–—/&]+$/,'')||o; const i=o.lastIndexOf(', '); if(i>=n*0.6) o=o.slice(0,i); } return o; };
 const PT={
-  home:()=>'World Trade Data: Exports and Imports by Country and Product',
+  home:()=>'WorldTradeScope: Exports and Imports by Country and Product',
   hs:()=>`World HS Code Finder — Search ${SUBS.length.toLocaleString('en-US')} HS 2022 Codes`,
   chapter:(ch,name)=>`HS Chapter ${ch}: ${clip(name,60)} — HS Codes List`,
   code:(code,desc)=>{ const b=`HS Code ${code} (${fmtCode(code)}): `+hsName(desc,65-26), sfx=(PROD&&PROD[code]&&PROD[code].x&&PROD[code].x.length?' — World Trade & Prices':' — HS 2022 Code'); return b.length+sfx.length<=65?b+sfx:b; },
@@ -139,7 +139,7 @@ let lockHead=false, firstRoute=true;
 function setTitle(t){ if(!lockHead) document.title=t; }
 
 /* ---------------- SEO + analytics (per-route meta, canonical, JSON-LD, GA4) ---------------- */
-const CANON='https://world.customsnepal.com';
+const CANON='https://worldtradescope.com';
 function setMeta(attr,key,val){ let el=document.head.querySelector(`meta[${attr}="${key}"]`); if(!el){ el=document.createElement('meta'); el.setAttribute(attr,key); document.head.appendChild(el); } el.setAttribute('content',val||''); }
 function setLink(rel,href){ let el=document.head.querySelector(`link[rel="${rel}"]`); if(!el){ el=document.createElement('link'); el.setAttribute('rel',rel); document.head.appendChild(el); } el.setAttribute('href',href); }
 function seoDesc(p){ let m;
