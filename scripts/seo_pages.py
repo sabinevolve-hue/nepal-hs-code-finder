@@ -286,26 +286,112 @@ for idx, ch in enumerate(CHAPTERS):
     (pub / 'tariff' / (nn + '.html')).write_text(''.join(out), encoding='utf-8')
 
 # ---- tariff index ----
-title = 'Nepal Customs Tariff %s (%s): Bhansar Rate List' % (FY_BS, YEAR)      # wording follows Search Console queries, Nov 2026
-desc = ('Nepal customs tariff %s (%s) by chapter: every HS code with its general and SAARC import duty '
-        '(bhansar rate) — %d chapters, %s tariff lines, from the Department of Customs. Free search and calculator.'
-        % (FY_BS, YEAR, len(CHAPTERS), format(len(D['rows']), ',')))
+# Dec 2026 (Search Console, 3 months): "custom tariff nepal 2083 84 pdf" 98 impr. at 4.4, "bhansar rate in nepal 2083 pdf
+# download" 72 at 6.9, "custom tariff nepal" 379 at 8.7, "nepal bhansar rate list" 317 at 4.5. This is the landing page
+# for all of them: the official PDF links (from data/sources/customs_files.csv, the customs.gov.np crawl), the date the
+# tariff took effect, what changed (summarised from /tariff/2083-84-changes, which cites its sources) and a way into search.
+import csv as _csv, collections as _col2
+
+def _src_files():
+    out = []
+    with open(root / 'data/sources/customs_files.csv', encoding='utf-8') as fh:
+        for r in _csv.DictReader(fh):
+            if r['category'] in ('/category/customs-tariff-rates/', '/category/unified-tariff-rates/') and r['file'].startswith('https://'):
+                out.append((r['category'], r['link_text'].strip(), r['file'].strip(), r['page'].strip()))
+    return out
+
+_SRCF = _src_files()
+_pdf = lambda cat, needle: next((f for c, t, f, _ in _SRCF if c == cat and needle in t), None)
+PDF_EN = _pdf('/category/customs-tariff-rates/', '2026-27')
+PDF_INT = _pdf('/category/unified-tariff-rates/', '२०८३')
+PAGE_EN = 'https://customs.gov.np/content/50/customs-tarrif/'
+PAGE_INT = 'https://customs.gov.np/content/46/integrated-tariff-rate/'
+if not PDF_EN:
+    raise SystemExit('seo_pages: the Customs Tariff 2026-27 PDF is missing from data/sources/customs_files.csv')
+_ND = str.maketrans('०१२३४५६७८९।', '0123456789/')
+_EARLIER = [(t.translate(_ND).replace('-', '/'), f) for c, t, f, _ in _SRCF
+            if c == '/category/unified-tariff-rates/' and f != PDF_INT][:3]   # 2082/83, 2081/82, 2080/81 integrated tariffs
+_ext = lambda url, text: '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (esc(url), text)
+_gen = _col2.Counter(num(r[5]) for r in D['rows'])
+_tiers = sorted(v for v in _gen if v is not None)
+_nspec = sum(1 for r in D['rows'] if num(r[5]) is None and str(r[5]).strip()
+             and 'corresponding new articles' not in str(r[5]))      # same count as /tariff/2083-84-changes
+_fmtr = lambda v: 'Free (0%)' if v == 0 else '%g%%' % v
+
+title = 'Nepal Customs Tariff %s (PDF + Searchable)' % FY_BS
+desc = ('Nepal customs tariff %s (%s), भन्सार दर %s: official PDF download plus every HS code with general and SAARC '
+        'duty, searchable. %s lines.' % (FY_BS, YEAR, FY_BS, format(len(D['rows']), ',')))
+assert len(title) <= 60 and len(desc) <= 155, (len(title), len(desc))
+TFAQ = [
+    ('Where can I download the Nepal Customs Tariff %s PDF?' % FY_BS,
+     'The Department of Customs publishes the Customs Tariff %s (FY %s) as a PDF on its Customs Tariff page at '
+     'customs.gov.np, and the integrated tariff (एकीकृत भन्सार महसुल दरबन्दी, in Nepali, with the VAT and excise columns) on its '
+     'Integrated Tariff page. This page links to both files. Every rate on Customs Nepal is transcribed from the official '
+     'tariff and can be searched by product or HS code.' % (YEAR, FY_BS)),
+    ('When did the %s customs tariff take effect?' % FY_BS,
+     'Fiscal year %s began on 1 Shrawan 2083 (17 July 2026), with the Finance Act 2083 in force. The budget was presented on '
+     '15 Jestha 2083 (29 May 2026), and some Finance Bill measures applied from that day. The tariff book itself does not '
+     'print a start date.' % FY_BS),
+    ('What is भन्सार दर (bhansar dar)?',
+     'भन्सार दर (bhansar dar) is Nepali for the customs duty rate: the percentage, or the amount per unit, charged on an '
+     'import under its HS code. The %s tariff has %d general ad-valorem rates (%s) and %s lines with specific or '
+     'compound rates.' % (FY_BS, len(_tiers), ', '.join(_fmtr(t) for t in _tiers), format(_nspec, ','))),
+]
+tfaq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+    {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in TFAQ]}
+ds_ld = {"@context": "https://schema.org", "@type": "Dataset", "name": "Nepal Customs Tariff %s (%s)" % (FY_BS, YEAR),
+         "alternateName": "भन्सार दर %s" % FY_BS, "url": SITE + '/tariff', "inLanguage": ["en", "ne"],
+         "description": "Import duty (general and SAARC rates) for all %s HS code lines of the Nepal Customs Tariff %s, "
+                        "transcribed from the Department of Customs PDF." % (format(len(D['rows']), ','), YEAR),
+         "creator": {"@type": "GovernmentOrganization", "name": "Department of Customs, Government of Nepal", "url": "https://www.customs.gov.np"},
+         "isBasedOn": PDF_EN,
+         "distribution": [{"@type": "DataDownload", "encodingFormat": "application/pdf", "contentUrl": PDF_EN}]}
 bc = [('Home', '/'), ('Tariff ' + YEAR, '')]
-out = [page_head(title, desc, '/tariff', bc), crumb_html(bc)]
-out.append('<h1>Nepal Customs Tariff %s (%s) — all chapters</h1>' % (FY_BS, YEAR))
-out.append('<p class="lede">Every chapter of the Nepal Customs Tariff %s (%s, HS 2022), with %s HS code lines and '
-           'their general and SAARC import duty (bhansar rate). Pick a chapter, or search any product on the '
-           '<a href="/">home page</a>.</p>' % (FY_BS, YEAR, format(len(D['rows']), ',')))
-out.append('<h2>Customs Tariff %s PDF</h2>' % FY_BS)
-out.append('<p>Need the official document? The Department of Customs publishes the '
-           '<a href="https://customs.gov.np/content/50/customs-tarrif/" target="_blank" rel="noopener noreferrer">Customs Tariff %s PDF '
-           '(FY %s)</a> on customs.gov.np. Every line on this site is transcribed from it, with the source page noted in each '
-           'code&rsquo;s detail view.</p>' % (YEAR, FY_BS))
-out.append('<p><b>New this year:</b> <a href="/tariff/2083-84-changes">what changed in the %s tariff</a> — customs '
-           'duty tiers cut from 11 to 7, lower duty on industrial raw materials, the new green tax and the fuel duty '
-           'concession, with sources.</p>' % FY_BS)
-out.append('<div class="tools"><a class="btn" href="/">Search by product or code</a>'
-           '<a class="btn ghost" href="/#calc">Duty & landed-cost calculator</a></div>')
+out = [page_head(title, desc, '/tariff', bc).replace('</head>', ''.join(
+           '<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False).replace('</', '<\\/') + '</script>'
+           for x in (tfaq_ld, ds_ld)) + '</head>', 1), crumb_html(bc)]
+out.append('<h1>Nepal Customs Tariff %s (PDF + searchable) <span class="h1np" lang="ne">भन्सार दर %s</span></h1>' % (FY_BS, FY_BS))
+out.append('<p class="lede">The <b>Nepal Customs Tariff %s</b> (%s, HS 2022) is the Department of Customs&rsquo; schedule of '
+           'import duty — the <i>bhansar dar</i> — for every HS code. It applies to fiscal year %s, which began on '
+           '<b>1 Shrawan 2083 (17 July 2026)</b>. Download the official PDF below, or search all %s lines and their general and '
+           'SAARC duty here.</p>' % (FY_BS, YEAR, FY_BS, format(len(D['rows']), ',')))
+out.append('<form class="tsearch" action="/" method="get" role="search" aria-label="Search the tariff">'
+           '<label class="vh" for="tq">Product name or HS code</label>'
+           '<input id="tq" name="q" type="search" autocomplete="off" placeholder="Product or HS code, e.g. solar panel, 8517 or मोबाइल">'
+           '<button type="submit" class="btn">Search the tariff</button></form>')
+out.append('<h2>Customs Tariff %s PDF download</h2>' % FY_BS)
+out.append('<ul class="pdfs"><li>%s — English, published by the Department of Customs (%s).</li>'
+           % (_ext(PDF_EN, '<b>Customs Tariff %s (FY %s) — official PDF</b>' % (YEAR, FY_BS)), _ext(PAGE_EN, 'tariff page')))
+if PDF_INT:
+    out.append('<li>%s — Nepali, with the VAT and excise columns (%s).</li>'
+               % (_ext(PDF_INT, '<b lang="ne">एकीकृत भन्सार महसुल दरबन्दी २०८३/०८४</b> (integrated tariff %s)' % FY_BS),
+                  _ext(PAGE_INT, 'integrated tariff page')))
+out.append('</ul>')
+if _EARLIER:
+    out.append('<p class="fineprint">Earlier years (integrated tariff, Nepali): %s. Older editions are on the %s.</p>'
+               % (' · '.join(_ext(f, esc(t)) for t, f in _EARLIER), _ext(PAGE_EN, 'Department of Customs tariff page')))
+out.append('<p>The PDFs are the legal text; links open the files on the government&rsquo;s servers. The rates on this site are '
+           'transcribed from them, with the source page noted in each code&rsquo;s detail view. Customs Nepal does not re-host the files.</p>')
+out.append('<h2>What changed from 2082/83</h2>')
+out.append('<ul><li>Customs duty tiers cut from <b>11 to 7</b>. In the published tariff the general column uses exactly %d '
+           'ad-valorem rates: %s.</li>'
+           '<li>Lower duty on <b>273 industrial raw materials</b>, kept at least one tier below the finished goods made from them.</li>'
+           '<li>Customs-point levies merged into a single <b>green tax</b>; excise abolished on 360 goods.</li>'
+           '<li>A <b>50%% customs-duty concession</b> on petrol, kerosene and diesel under the Finance Bill 2083.</li></ul>'
+           % (len(_tiers), ', '.join(_fmtr(t) for t in _tiers)))
+out.append('<p><a href="/tariff/2083-84-changes">All the %s changes, with dates and sources &rarr;</a></p>' % FY_BS)
+out.append('<h2>The %s tariff in numbers</h2>' % FY_BS)
+out.append('<div class="tscroll"><table class="tbl"><thead><tr><th>General duty</th><th>Tariff lines</th></tr></thead><tbody>%s'
+           '<tr><td>Specific or compound (Rs per unit)</td><td>%s</td></tr></tbody></table></div>'
+           % (''.join('<tr><td>%s</td><td>%s</td></tr>' % (_fmtr(t), format(_gen[t], ',')) for t in _tiers), format(_nspec, ',')))
+out.append('<p>Most-searched lines: %s. Or <a href="/import-duty">find the duty by product name</a> and work out the full tax with '
+           'the <a href="/calculator">calculator</a> (<a href="/guides/custom-duty-in-nepal-how-it-is-calculated">how the duty is '
+           'calculated</a>).</p>' % ' · '.join('<a href="/import-duty/%s">%s</a>' % (s, l) for s, l in
+           (('mobile', 'mobile'), ('motorcycle', 'motorcycle'), ('tv', 'TV'), ('laptop', 'laptop'), ('gold', 'gold'),
+            ('washing-machine', 'washing machine'), ('car', 'car'), ('solar-panel', 'solar panel'))))
+out.append('<h2>Frequently asked questions</h2>' + ''.join('<h3 class="head">%s</h3><p>%s</p>' % (esc(q), esc(a)) for q, a in TFAQ))
+out.append('<h2 class="sec">All chapters of the Customs Tariff %s</h2>' % FY_BS)
+out.append('<p>Pick a chapter to see every HS code in it with its general and SAARC import duty (bhansar rate).</p>')
 # chapter tiles: icon, the most common duty rate, and a shade for how much Nepal imports under it
 import viz as _viz, collections as _col
 try:
@@ -385,6 +471,9 @@ out = [h404, crumb_html(bc), '<h1>Page not found</h1>',
 
 # ---- shared stylesheet ----
 UI_CSS = """
+.tsearch{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 8px;max-width:640px}.tsearch input{flex:1 1 240px;min-width:0;font:inherit;font-size:1rem;padding:11px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--card);color:var(--fg)}
+.tsearch input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.tsearch .btn{border:0;cursor:pointer;font:inherit;font-weight:700;transition:filter .15s}.tsearch .btn:hover{filter:brightness(1.08)}.tsearch .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.pdfs{padding-left:1.2em}.pdfs li{margin:.4em 0;line-height:1.55}
 .chcard{position:relative;border-left:5px solid var(--border)}.chcard .ic{font-size:1.5rem;line-height:1;display:block;margin-bottom:6px}
 .chcard .v{display:block;font-size:.76rem;font-weight:700;color:var(--fg2);margin-top:4px}
 .chcard.h1{border-left-color:#cfe1f7}.chcard.h2{border-left-color:#8fb8ea}.chcard.h3{border-left-color:#4a8bd8}.chcard.h4{border-left-color:#184e9e}
@@ -394,9 +483,9 @@ UI_CSS = """
 .cstack .cs-l span{font-weight:400;color:var(--muted)}
 .cs-bar{display:flex;height:38px;border-radius:10px;overflow:hidden;background:var(--border)}
 .cs-bar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.74rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;min-width:2px}
-.cs-bar .c{background:#64748b}.cs-bar .d{background:#eb6834}.cs-bar .v{background:#2a78d6}
+.cs-bar .c{background:#64748b}.cs-bar .d{background:#eb6834}.cs-bar .v{background:#2a78d6}.cs-bar .o{background:#9a3412}
 .cs-key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--fg2);margin-top:6px}.cs-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
-.cs-key .c{background:#64748b}.cs-key .d{background:#eb6834}.cs-key .v{background:#2a78d6}
+.cs-key .c{background:#64748b}.cs-key .d{background:#eb6834}.cs-key .v{background:#2a78d6}.cs-key .o{background:#9a3412}
 """
 import family
 (pub / 'seo.css').write_text(CSS + NAV_CSS.strip() + UI_CSS + family.CSS, encoding='utf-8')
