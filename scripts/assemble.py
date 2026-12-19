@@ -90,12 +90,12 @@ LD_JSON = json.dumps(LD, ensure_ascii=False).replace('</', '<\\/')
 # standalone artifact/preview copy and local file:// never load trackers or send phantom data.
 ANALYTICS = (
     "<meta name=\"google-adsense-account\" content=\"ca-pub-2178461169570588\"><script>(function(){var h=location.hostname;"
-    "if(h.indexOf('customsnepal.com')<0&&h.indexOf('vercel.app')<0)return;if(navigator.webdriver||/HeadlessChrome|Lighthouse|PhantomJS/.test(navigator.userAgent))return;"
+    "if(h.indexOf('customsnepal.com')<0&&h.indexOf('vercel.app')<0)return;if(navigator.webdriver||/HeadlessChrome|Lighthouse|PhantomJS/.test(navigator.userAgent))return;window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){dataLayer.push(arguments)};var E=['scroll','wheel','pointerdown','touchstart','keydown'],d=0,mx=null;function mm(e){var k=e.clientX+','+e.clientY;if(mx===null){mx=k;return}if(k!==mx)go()}function go(){if(d)return;d=1;E.forEach(function(e){removeEventListener(e,go,true)});removeEventListener('mousemove',mm,true);"
     "if(/(^|\\.)customsnepal\\.com$/.test(h)&&h.indexOf('world.')!==0){var a=document.createElement('script');a.async=true;a.crossOrigin='anonymous';a.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2178461169570588';document.head.appendChild(a);}"
     "var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=G-T1FQWWL2VV';document.head.appendChild(g);"
     "window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-T1FQWWL2VV',{content_group:location.pathname.split('/')[1]||'home'});"
     "var v=document.createElement('script');v.defer=true;v.src='/_vercel/insights/script.js';document.head.appendChild(v);"
-    "})();</script>"
+    "}E.forEach(function(e){addEventListener(e,go,{capture:true,passive:true})});addEventListener('mousemove',mm,{capture:true,passive:true});})();</script>"
 )
 
 # Service worker registration (installable PWA + offline). Registered only on the live domain,
