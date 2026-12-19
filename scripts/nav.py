@@ -5,9 +5,9 @@ Single source of truth so the menu bar is identical on every static page AND
 matches the app shell: assemble.py injects the same menu into src.html. Change GROUPS here only.
 """
 
-# world.customsnepal.com is its own site (the canonical copy of every world page); link it directly
-# rather than via the customsnepal.com/world SPA mount.
-WORLD_SITE = 'https://world.customsnepal.com'
+# World trade data lives on a separate site, World Trade Scope (www.worldtradescope.com); world.customsnepal.com
+# redirects there. It is linked as an outside reference, not as a sister site.
+WORLD_SITE = 'https://www.worldtradescope.com'
 
 # ---------------------------------------------------------------------------------------------------
 # Four doors instead of thirteen tabs. ONE definition drives the header on every static page (render_nav)
@@ -133,15 +133,14 @@ def cur(path, h):
     return path == h
 
 
-# Footer "Our other sites" block — the sibling sites of the Nepal-data cluster (see the AI-search / site-network
-# spec): plain followed links, anchor = the site's role + domain, max 3-4 links. Same text in the SPA footer
-# (src.html) and on world.customsnepal.com (scripts/world_prerender.py FOOTER). No links to the LED/AV sites.
+# Footer "Our other sites" block: plain followed links, anchor = the site's role + domain. Same text in the SPA
+# footer (src.html). No links to the LED/AV sites. World Trade Scope follows as a separate "World trade data" line.
 OTHER_SITES_LINKS = [
-    (WORLD_SITE + '/', 'World HS codes &amp; global trade data by country and product — world.customsnepal.com'),
     ('https://nepalpublicdata.com/', 'Nepal public statistics: population, budget, trade &amp; places — nepalpublicdata.com'),
 ]
 # The "Explore" lines (trade partners + duty-by-product-name) ride in the same constant so every main-site
 # footer gets them without touching each generator. world_prerender.py has its own FOOTER (other host).
 from links import explore_footer
 OTHER_SITES = explore_footer() + ('<p class="other-sites"><b>Our other sites:</b> '
-               + ' · '.join('<a href="%s">%s</a>' % (h, l) for h, l in OTHER_SITES_LINKS) + '</p>')
+               + ' · '.join('<a href="%s">%s</a>' % (h, l) for h, l in OTHER_SITES_LINKS) + '</p>'
+               + '<p class="other-sites"><b>World trade data:</b> <a href="' + WORLD_SITE + '/">exports and imports of every country, by partner and product — World Trade Scope</a></p>')

@@ -24,7 +24,7 @@ PARTNER = {p.stem for p in (pub / 'trade-partner').glob('*.html')}
 slugify = lambda s: re.sub(r'-+', '-', re.sub(r'[^a-z0-9]+', '-', s.lower())).strip('-')
 GUIDE = {'570110': 'carpets', '090831': 'cardamom', '090240': 'tea', '621420': 'pashmina', '230910': 'dog-chew',
          '121190': 'herbs', '190230': 'noodles', '630510': 'jute', '611012': 'knitwear', '560290': 'felt'}
-WORLD = 'https://world.customsnepal.com'
+WORLD = 'https://www.worldtradescope.com'
 TARIFF = [('USA', 'United States', 'united-states', 'general rate'), ('EUU', 'European Union', 'european-union', 'third-country duty'),
           ('GBR', 'United Kingdom', 'united-kingdom', 'third-country duty'), ('JPN', 'Japan', 'japan', 'rate for WTO members'),
           ('AUS', 'Australia', 'australia', 'general rate')]
@@ -171,12 +171,12 @@ for p in D['products']:
         out.append('<h2 class="sec">Import duty in five markets</h2>'
                    '<p>The normal duty each market&#39;s own tariff sets for this code, across its national tariff lines. '
                    'Goods from Nepal may pay less under preference schemes for least developed countries or trade agreements, '
-                   'if they meet the rules of origin; check with the importing country&#39;s customs. The links open each full tariff on World Trade Data.</p>'
+                   'if they meet the rules of origin; check with the importing country&#39;s customs. The links open each full tariff on World Trade Scope.</p>'
                    + table(['Market', 'Rate shown', 'Duty', 'Tariff lines'], trows, 'Import duty in five markets', 2))
     out.append(f'<div class="tools"><a class="btn" href="/#hs-{hs6[:4]}">Nepal&#39;s own tariff for heading {hs6[:4]}</a>'
                f'<a class="btn ghost" href="{WORLD}/hs/code/{hs6}" target="_blank" rel="noopener">World trade in this product</a>'
                '<a class="btn ghost" href="/export-markets">All export products</a></div>')
-    out.append(k.foot(SRC + ' Duty: official tariffs of the US, UK, EU, Australia and Japan, as listed on World Trade Data.'))
+    out.append(k.foot(SRC + ' Duty: official tariffs of the US, UK, EU, Australia and Japan, as listed on World Trade Scope.'))
     (pub / path.lstrip('/')).with_suffix('.html').parent.mkdir(parents=True, exist_ok=True)
     (pub / (path.lstrip('/') + '.html')).write_text(''.join(out), encoding='utf-8')
     pages.append(path)

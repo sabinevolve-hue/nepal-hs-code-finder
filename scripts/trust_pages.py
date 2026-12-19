@@ -61,7 +61,7 @@ ORG = {"@context": "https://schema.org", "@type": "Organization", "@id": SITE + 
        "url": SITE + "/", "email": EMAIL, "logo": SITE + "/icon-512.png",
        "parentOrganization": {"@type": "Organization", "name": PUBLISHER, "address": {
            "@type": "PostalAddress", "addressLocality": "Kathmandu", "addressCountry": "NP"}},
-       "sameAs": ["https://world.customsnepal.com/", "https://nepalpublicdata.com/"]}
+       "sameAs": ["https://nepalpublicdata.com/"]}
 
 # ---------------------------------------------------------------- /about
 ABOUT = (
@@ -70,8 +70,7 @@ ABOUT = (
     'display and audio-visual equipment, so it deals with Nepal customs in its own business: finding the right HS code, '
     'reading the tariff and working out what a shipment will really cost. Customs Nepal puts that information in one place '
     'for everyone who imports into Nepal, and is free to use.</p>'
-    '<p>The same team also publishes <a href="https://world.customsnepal.com/">world.customsnepal.com</a> (HS codes and trade '
-    'flows for every country) and <a href="https://nepalpublicdata.com/">nepalpublicdata.com</a> (Nepal government statistics '
+    '<p>The same team also publishes <a href="https://nepalpublicdata.com/">nepalpublicdata.com</a> (Nepal government statistics '
     'in plain language).</p>'
     '<div class="box"><p><b>Disclosure.</b> Because Evolve Tech trades in display and AV equipment, it has a commercial interest '
     'in that sector. It has no influence over the duty rates or trade figures on this site, which are taken from the official '
