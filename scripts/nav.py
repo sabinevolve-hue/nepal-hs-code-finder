@@ -25,6 +25,7 @@ GROUPS = [
     ]),
     ('cost', 'Cost', '🧮', 'Duty, VAT and landed cost', [
         ('/calculator', 'Landed-cost calculator', 'Duty, VAT and total in rupees', 'calc'),
+        ('/guides/custom-duty-in-nepal-how-it-is-calculated', 'How duty is calculated', 'CIF, duty, excise and VAT, with examples', ''),
         ('/invoice', 'Invoice maker', 'Proforma and commercial invoice', 'invoice'),
         ('/safta', 'SAFTA lower duty', 'Cheaper rates from South Asia', ''),
         ('/duty-free', 'Duty-free goods', 'Every 0% and 5% line', ''),
@@ -55,7 +56,7 @@ GROUPS = [
 NAV = [(h, l) for _, _, _, _, items in GROUPS for h, l, _, _ in items]
 
 # which door lights up for a path that is not itself a menu item
-_GROUP_PREFIX = [('/tariff/2083-84-changes', 'cost'), ('/tariff', 'find'), ('/import-duty', 'find'), ('/faq', 'find'),
+_GROUP_PREFIX = [('/tariff/2083-84-changes', 'cost'), ('/guides/custom-duty-in-nepal-how-it-is-calculated', 'cost'), ('/tariff', 'find'), ('/import-duty', 'find'), ('/faq', 'find'),
                  ('/insights', 'trade'), ('/safta', 'cost'), ('/duty-free', 'cost'), ('/trade-partner', 'trade'), ('/sector', 'trade'), ('/customs-office', 'trade'),
                  ('/compare', 'trade'), ('/trade', 'trade'), ('/shipping', 'move'), ('/export', 'move'), ('/export-markets', 'move'), ('/the-border', 'move'), ('/guides', 'move')]
 

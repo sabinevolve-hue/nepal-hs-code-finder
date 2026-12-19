@@ -104,8 +104,9 @@ INTRO_CALC = (
     '<li><b>excise duty</b> where the product carries it;</li>'
     '<li><b>13%% VAT</b> on CIF + customs duty + excise;</li>'
     '<li>the <b>landed cost</b> in total and per unit.</li></ol>'
-    '<p>Per-product worked examples: <a href="/import-duty">import duty by product</a>. All rates: '
-    '<a href="/tariff">full tariff by chapter</a>.</p>' % (TARIFF_FY, TARIFF_FY_AD))
+    '<p>Per-product worked examples: <a href="/import-duty">import duty by product</a>. Step by step, with a mobile, a TV and '
+    'gold: <a href="/guides/custom-duty-in-nepal-how-it-is-calculated">how custom duty in Nepal is calculated</a>. All rates '
+    '(<span lang="ne">भन्सार दर</span>): <a href="/tariff">full tariff by chapter</a>.</p>' % (TARIFF_FY, TARIFF_FY_AD))
 
 # Worked example + short FAQ under the calculator (SEO pass 14 Nov 2026): the page ranked only ~#9 on Google for
 # "Nepal import duty calculator" because the server HTML was mostly the app shell. Same order of calculation as
@@ -171,9 +172,9 @@ INTRO_BROWSE = (
 
 # route -> (section id, title, description, h1 text or None to keep, intro html or '')
 ROUTES = {
-    '/calculator': ('v-calc', 'Nepal Import Duty & Landed Cost Calculator %s | Customs Nepal' % TARIFF_FY,
-                    'Calculate Nepal customs duty, excise, 13%% VAT and total landed cost for any HS code under the '
-                    'Customs Tariff %s (%s). SAARC/SAFTA rates and per-unit duties included. Free.' % (TARIFF_FY, TARIFF_FY_AD),
+    '/calculator': ('v-calc', 'Nepal Import Duty Calculator %s: Customs Duty & VAT' % TARIFF_FY,
+                    'Calculate customs duty (bhansar dar), excise, green tax, 13%% VAT and landed cost for any HS code in '
+                    'Nepal\'s %s tariff, with SAARC and per-unit rates.' % TARIFF_FY,
                     'Nepal import duty &amp; landed-cost calculator', INTRO_CALC, 'Calculator'),
     '/imports': ('v-imports', 'Nepal Imports FY %s — by Product & Country | Customs Nepal' % FY,
                  'Nepal imported %s of goods in FY %s. Top imported products, source countries and categories from '
@@ -187,9 +188,9 @@ ROUTES = {
                     'Nepal foreign trade data from the Department of Customs: imports %s, exports %s in FY %s; '
                     'products, countries, customs points and trends since FY %s.' % (rsf(IMP), rsf(EXP), FY, S['history']['years'][0]),
                     None, INTRO_TRADE, 'Trade data'),
-    '/ask-ai': ('v-ai', 'Ask AI — Find the Nepal HS Code for Any Product | Customs Nepal',
+    '/ask-ai': ('v-ai', 'Nepal HS Code Finder (AI): Get the HS Code for Any Product',
                 'Describe your product in English or Nepali and get the likely Nepal HS codes from the Customs Tariff '
-                '%s, ranked with reasons. Free AI HS-code classifier.' % TARIFF_FY,
+                '%s, ranked with reasons. Free AI HS code finder.' % TARIFF_FY,
                 'Find the Nepal HS code with AI', INTRO_AI, 'Ask AI'),
     '/invoice': ('v-invoice', 'Proforma & Commercial Invoice Maker for Nepal Imports | Customs Nepal',
                  'Make a proforma or commercial invoice for an import into Nepal, with HS codes, customs duty, 13%% VAT and '
@@ -237,7 +238,7 @@ def build(path, sec, title, desc, h1, intro, crumb):
     s = s.replace('</head>', INTRO_CSS + '</head>', 1)
     # server-side initial view: route section visible, search hero hidden, single <h1>
     s = sub_one(s, r'<section id="v-search">', '<section id="v-search" hidden>')
-    s = sub_one(s, r'<h1>What are you importing into Nepal\?</h1>', '<h2 class="hero-h">What are you importing into Nepal?</h2>')
+    s = sub_one(s, r'<h1>Nepal HS code &amp; customs duty search</h1>', '<h2 class="hero-h">Nepal HS code &amp; customs duty search</h2>')
     s = sub_one(s, r'<section id="%s" hidden>' % sec, '<section id="%s">' % sec)
     i = s.index('<section id="%s">' % sec)
     head = s[i:]

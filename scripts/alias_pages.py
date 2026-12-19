@@ -20,6 +20,7 @@ pub = root / 'public'
 sys.path.insert(0, str(root / 'scripts'))
 from nav import render_nav, OTHER_SITES
 import links
+import taxcalc
 
 TAR = json.loads((root / 'data/tariff.json').read_text(encoding='utf-8'))
 ROWS = TAR['rows']
@@ -196,19 +197,52 @@ def worked(primary):
     if gen is None:
         return None, ('<div class="note">This item carries a <b>specific or compound duty</b> rather than a flat '
                       'percentage — open the HS code below or the <a href="/calculator">calculator</a> for the exact figure.</div>')
-    duty = cif * gen / 100.0
-    vat = (cif + duty) * VAT
-    landed = cif + duty + vat
     gt = rate_text(primary[5]) or 'Free'
+    b = taxcalc.breakdown(str(primary[0]), primary[5], cif)
+    if b is not None and taxcalc.agrees(b):
+        # excise, green tax and other fees and VAT exemptions from the integrated tariff (data/integrated.json), the
+        # same arithmetic as the calculator; only used when it reproduces the tariff's own total effective rate
+        duty, vat, landed = b['duty'], b['vat'], b['landed']
+        extra = ([('excise duty', b['excise_rate'], b['excise'])] if b['excise'] else []) + b['fees']
+    else:
+        duty = cif * gen / 100.0
+        vat = (cif + duty) * VAT
+        landed = cif + duty + vat
+        extra, b = [], None
+    vat_tile = ('<div class="extile"><b>Exempt</b><span>VAT (this line is VAT-exempt)</span></div>' if b and not b['vat_rate']
+                else '<div class="extile"><b>13%%</b><span>VAT (on value + duty%s)</span></div>' % (' + other taxes' if extra else ''))
     tiles = ('<div class="exstats">'
-             '<div class="extile"><b>%s</b><span>Customs duty</span></div>'
-             '<div class="extile"><b>13%%</b><span>VAT (on value + duty)</span></div>'
-             '<div class="extile"><b>Rs %s</b><span>Landed cost on Rs 1,00,000</span></div></div>'
-             % (esc(gt), inr(landed)))
-    line = ('<p>On a <b>Rs 1,00,000</b> import you would pay about <b>Rs %s</b> customs duty and <b>Rs %s</b> VAT — '
-            'landing at <b>Rs %s</b>. <a href="/calculator">Try your own value →</a></p>'
-            % (inr(duty), inr(vat), inr(landed)))
+             '<div class="extile"><b>%s</b><span>Customs duty</span></div>' % esc(gt)
+             + ''.join('<div class="extile"><b>%g%%</b><span>%s</span></div>' % (r, esc(l[:1].upper() + l[1:])) for l, r, _ in extra)
+             + vat_tile +
+             '<div class="extile"><b>Rs %s</b><span>Landed cost on Rs 1,00,000</span></div></div>' % inr(landed))
+    parts = ['<b>Rs %s</b> customs duty' % inr(duty)] + ['<b>Rs %s</b> %s' % (inr(a), esc(l)) for l, _, a in extra]
+    parts += ([] if b and not b['vat_rate'] else ['<b>Rs %s</b> VAT' % inr(vat)])
+    line = ('<p>On a <b>Rs 1,00,000</b> import you would pay about %s — landing at <b>Rs %s</b>%s%s. '
+            '<a href="/calculator">Try your own value →</a> · <a href="/guides/custom-duty-in-nepal-how-it-is-calculated">How the '
+            'taxes are calculated</a></p>'
+            % ((', '.join(parts[:-1]) + ' and ' + parts[-1]) if len(parts) > 1 else parts[0], inr(landed),
+               (' (%.2f%% in all, as in the integrated tariff)' % b['effective']) if b and extra else '',
+               ' (no VAT: the integrated tariff lists this line as VAT-exempt)' if b and not b['vat_rate'] else ''))
     return gt, tiles + line
+
+def tax_of(row):
+    """Integrated-tariff breakdown for one line (None for excise chapters, specific duties or data that disagrees)."""
+    if str(row[0])[:2] in EXCISE:
+        return None
+    b = taxcalc.breakdown(str(row[0]), row[5])
+    return b if taxcalc.agrees(b) else None
+
+
+def tax_words(b):
+    """'13% VAT' / 'a 5% green tax and 13% VAT' / 'no VAT (VAT-exempt)' for one breakdown."""
+    bits = ['%g%% %s' % (r, l) for l, r, _ in ([('excise duty', b['excise_rate'], 0)] if b['excise'] else []) + b['fees']]
+    bits.append('13% VAT' if b['vat_rate'] else 'no VAT (the line is VAT-exempt)')
+    return (', '.join(bits[:-1]) + ' and ' + bits[-1]) if len(bits) > 1 else bits[0]
+
+
+# Search Console, Dec 2026: "washing machine hs code" 64 impr. at 4.5 — people want the code as much as the duty.
+TITLE_OVERRIDE = {'washing-machine': 'Washing Machine HS Code & Import Duty in Nepal 2083/84'}
 
 # ---- per-alias pages ----
 made = 0
@@ -228,23 +262,41 @@ for rec in records:
     # excise note applies, that rate in the title; keep titles <= 70 and descriptions <= 160 characters.
     one_rate = rates[0] if len(rates) == 1 and gt and 'Excise duty also applies' not in workblock else None
     rate_t = ('0% duty' if one_rate == 'Free' else '%s duty' % one_rate) if one_rate else None
-    cands = (['%s Import Duty in Nepal 2083/84: %s + 13%% VAT | Customs Nepal' % (disp, rate_t),
-              '%s Import Duty Nepal: %s + 13%% VAT | Customs Nepal' % (disp, rate_t)] if rate_t else []) + [
+    pb = tax_of(primary)
+    # Dec 2026: the "+ 13% VAT" tail is only true when the line has no other tax and is not VAT-exempt. When every line
+    # under the name has the same integrated-tariff total, say that total instead (e.g. smartphones: 0% duty, 5% green
+    # tax, 13% VAT = 18.65%; gold: 20% duty, VAT-exempt).
+    alltax = [tax_of(r) for r in covered]
+    same_total = pb is not None and all(x is not None and abs(x['effective'] - pb['effective']) < 0.01 for x in alltax)
+    plain = pb is None or (not pb['fees'] and not pb['excise'] and pb['vat_rate'] == 13)
+    if rate_t and not plain:
+        tail = ('%s, no VAT' % rate_t) if not pb['vat_rate'] and not pb['fees'] and not pb['excise'] else (
+            ('%s, %.4g%% total' % (rate_t, pb['effective'])) if same_total else None)
+    else:
+        tail = ('%s + 13%% VAT' % rate_t) if rate_t else None
+    cands = (['%s Import Duty in Nepal 2083/84: %s' % (disp, tail), '%s Import Duty Nepal 2083/84: %s' % (disp, tail),
+              '%s Import Duty Nepal: %s' % (disp, tail)] if tail else []) + [
              '%s Import Duty in Nepal 2083/84 | Customs Nepal' % disp,
              '%s import duty in Nepal | Customs Nepal' % disp,
              '%s customs duty Nepal | Customs Nepal' % disp]
-    title = next((t for t in cands if len(t) <= 70), cands[-1])
+    title = TITLE_OVERRIDE.get(slug) or next((t for t in cands if len(t) <= 60), next((t for t in cands if len(t) <= 70), cands[-1]))
     codes = ', '.join(dict.fromkeys(str(r[0]) for r in covered[:3]))
-    lead = ('%s import duty in Nepal (Customs Tariff %s): %sgeneral rate, India/SAARC (SAFTA) rate, 13%% VAT and a '
-            'worked landed-cost example.' % (disp, TVER, (one_rate.replace('Free', '0%') + ' ') if one_rate else ''))
-    desc = next((d for d in (lead + ' HS %s.' % codes, lead) if len(d) <= 160),
+    lead = ('%s import duty (bhansar dar) in Nepal, Customs Tariff %s: %sgeneral rate, SAARC rate, %s and a '
+            'worked landed-cost example.' % (disp, TVER, (one_rate.replace('Free', '0%') + ' ') if one_rate else '',
+                                             'VAT' if pb is None or pb['vat_rate'] else 'VAT status'))
+    desc = next((d for d in (lead + ' HS %s.' % codes, lead) if len(d) <= 155),
                 lead[:157].rsplit(' ', 1)[0] + '…')
     bc = [('Home', '/'), ('Import duty', '/import-duty'), (disp, '')]
     faq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": "What is the customs duty on %s in Nepal?" % disp.lower(),
-         "acceptedAnswer": {"@type": "Answer", "text": "Under the Nepal Customs Tariff %s, %s is classified under HS %s and carries a general import duty of %s, plus 13%% VAT on the customs value plus duty." % (TVER, disp.lower(), str(primary[0]), rate_phrase)}},
+         "acceptedAnswer": {"@type": "Answer", "text": "Under the Nepal Customs Tariff %s, %s is classified under HS %s and carries a general import duty of %s, plus %s." % (TVER, disp.lower(), str(primary[0]), rate_phrase,
+             tax_words(pb) if pb else '13%% VAT on the customs value plus duty')}},
         {"@type": "Question", "name": "Is there VAT on importing %s into Nepal?" % disp.lower(),
-         "acceptedAnswer": {"@type": "Answer", "text": "Yes. Nepal levies 13% VAT on almost all imports, calculated on the customs (CIF) value plus the customs duty."}}]}
+         "acceptedAnswer": {"@type": "Answer", "text": (
+             "No. The integrated tariff lists HS %s as VAT-exempt, so no VAT is charged on it at customs." % primary[0]
+             if pb and not pb['vat_rate'] else
+             "Yes. Nepal levies 13% VAT on almost all imports, calculated on the customs (CIF) value plus the customs duty"
+             + (" and the other taxes on the line." if pb and (pb['fees'] or pb['excise']) else "."))}}]}
     out = [page_head(title, desc, path, bc, extra_ld=[faq]), crumb_html(bc)]
     sub = (' <span class="h1np">%s भन्सार</span>' % esc(np_main)) if np_main else ''
     out.append('<h1>%s import duty in Nepal%s</h1>' % (esc(disp), sub))
@@ -254,7 +306,11 @@ for rec in records:
     # Nepali factual summary
     if np_main or True:
         subj = esc(np_main) if np_main else esc(disp.lower())
-        if gt == 'Free':
+        if pb and (pb['fees'] or pb['excise'] or not pb['vat_rate']):
+            npl = ('%sको भन्सार दर (भन्सार महसुल) %s हो%s; %sजम्मा कर भार मूल्यको %s%% पर्छ।'
+                   % (subj, 'निःशुल्क' if gt == 'Free' else esc(gt), '' if pb['vat_rate'] else ' र भ्याट छुट छ',
+                      'अन्य कर र भ्याट जोड्दा ' if pb['vat_rate'] else '', ('%.2f' % pb['effective']).rstrip('0').rstrip('.')))
+        elif gt == 'Free':
             npl = '%s नेपालमा आयात गर्दा भन्सार महसुल लाग्दैन (निःशुल्क); केवल १३%% भ्याट लाग्छ।' % subj
         elif gt:
             npl = '%s नेपालमा आयात गर्दा साधारण भन्सार दर %s र त्यसमाथि १३%% भ्याट लाग्छ।' % (subj, esc(gt))

@@ -40,9 +40,20 @@ for o, t in recs:
     oid, nm = o['id'], short(o)
     path = '/customs-office/' + oid
     tot = t['imp'] + t['exp']
-    title = '%s Customs: %s of trade in FY %s — imports, exports, contact' % (nm, money(tot), FY)
-    desc = ('%s handled %s of imports (%.1f%% of Nepal’s total) and %s of exports in FY %s. Year-by-year trend, '
-            'location and contact details. Source: Department of Customs.' % (o['name'], money(t['imp']), pct(t['imp'], timp), money(t['exp']), FY))
+    # Dec 2026: searches are "<name> customs office" (biratnagar 92 impr., bhairahawa 68, birgunj 62 + 44 for
+    # "birgunj customs office"), so the title leads with exactly that, then the Nepali name where it fits (<= 60 chars).
+    npn = (o.get('np') or '').replace(' कार्यालय', '').strip()
+    title = next(t for t in (('%s Customs Office (%s): Trade & Contact' % (nm, npn)) if npn else '',
+                             '%s Customs Office: Trade, Location & Contact' % nm, '%s Customs Office: Trade & Contact' % nm,
+                             '%s Customs Office' % nm) if t and len(t) <= 60)
+    where = (o.get('location') or '') + ((' (%s)' % o['province']) if o.get('province') and o.get('location') else '')
+    desc = next(d for d in (
+        '%s Customs Office%s: %s imports, %s exports in FY %s, #%d of %d offices. Contact and trend.'
+        % (nm, (', ' + where) if where else '', money(t['imp']), money(t['exp']), FY, rank[oid], len(recs)),
+        '%s Customs Office%s: %s of imports and %s of exports in FY %s. Location, contact and trend.'
+        % (nm, (', ' + where) if where else '', money(t['imp']), money(t['exp']), FY),
+        '%s: %s of imports and %s of exports in FY %s. Location and contact.' % (o['name'], money(t['imp']), money(t['exp']), FY))
+        if len(d) <= 155)
     bc = [('Home', '/'), ('Customs offices', '/customs-offices'), (nm, '')]
     ld = {"@context": "https://schema.org", "@type": "GovernmentOffice", "name": o['name'],
           "address": {"@type": "PostalAddress", "addressLocality": o.get('location', ''), "addressRegion": o.get('province', ''), "addressCountry": "NP"}}
@@ -56,12 +67,35 @@ for o, t in recs:
     if o.get('location'):
         qa.append(('Where is %s?' % o['name'], '%s is in %s%s%s.' % (o['name'], o['location'],
                    (', ' + o['province'] + ' Province') if o.get('province') else '', (' — ' + o['border']) if o.get('border') else '')))
+    contact = [x for x in (('phone ' + o['phone']) if o.get('phone') else '', ('mobile ' + o['mobile']) if o.get('mobile') else '',
+                           ('email ' + o['email']) if o.get('email') else '') if x]
+    if contact:
+        qa.append(('What is the contact number of %s?' % o['name'],
+                   'The Department of Customs lists %s for %s%s. Numbers and postings change, so confirm on customs.gov.np before you travel.'
+                   % (', '.join(contact), o['name'], (' (website ' + o['web'] + ')') if o.get('web') else '')))
     faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
     out = [k.page_head(title, desc, path, bc, extra_ld=[ld, faq_ld]), k.crumb_html(bc)]
-    out.append('<h1>%s Customs Office: trade in FY %s</h1>' % (esc(nm), FY))
-    if o.get('np'):
-        out.append('<p class="lede" lang="ne">%s</p>' % esc(o['np']))
+    out.append('<h1>%s Customs Office%s</h1>' % (esc(nm), (' <span class="h1np" lang="ne">%s</span>' % esc(o['np'])) if o.get('np') else ''))
+    # opening paragraph written from this office's own record and figures (directory + Department of Customs statistics)
+    hh0 = t.get('hist') or []
+    lede = ['<b>%s</b>%s' % (esc(o['name']), (' (<span lang="ne">%s</span>)' % esc(o['np'])) if o.get('np') else '')]
+    if o.get('location'):
+        lede.append(' is at %s%s' % (esc(o['location']), (' in %s Province' % esc(o['province'])) if o.get('province') else ''))
+    if o.get('border') and o.get('type') in ('india', 'china'):
+        lede.append(', on the border with %s' % esc(o['border']))
+    elif o.get('border'):
+        lede.append(' (%s)' % esc(o['border'][:1].lower() + o['border'][1:]))
+    lede.append('. In FY %s it cleared <b>%s of imports</b> (%.1f%% of Nepal&rsquo;s total) and <b>%s of exports</b> (%.1f%%), '
+                'ranking <b>#%d of %d</b> customs offices by trade handled.'
+                % (FY, money(t['imp']), pct(t['imp'], timp), money(t['exp']), pct(t['exp'], texp), rank[oid], len(recs)))
+    if len(hh0) == len(YEARS) and len(YEARS) >= 3 and (hh0[0][0] + hh0[0][1]) > 0:
+        a0, a1 = hh0[0][0] + hh0[0][1], hh0[-1][0] + hh0[-1][1]
+        chg = (a1 / a0 - 1) * 100
+        lede.append(' Its total trade %s from %s in FY %s to %s in FY %s.'
+                    % ('rose %.0f%%' % chg if chg >= 0.5 else ('fell %.0f%%' % -chg if chg <= -0.5 else 'was flat'),
+                       money(a0), YEARS[0], money(a1), YEARS[-1]))
+    out.append('<p class="lede">%s</p>' % ''.join(lede))
     out.append('<div class="cpfacts">'
                '<div class="cpfact"><div class="ic">📥</div><span>Imports cleared</span><b>%s</b><small>%.1f%% of Nepal’s imports</small></div>'
                '<div class="cpfact"><div class="ic">📤</div><span>Exports cleared</span><b>%s</b><small>%.1f%% of Nepal’s exports</small></div>'

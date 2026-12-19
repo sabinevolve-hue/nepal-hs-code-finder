@@ -38,9 +38,12 @@ DATA_FILES = [('tariff.json', 't.json'), ('stats.json', 'st.json'),
 SITE = 'https://www.customsnepal.com'
 # Head terms from Search Console: "hs code nepal", "nepal customs tariff", "custom tariff nepal",
 # "nepal bhansar rate". Tariff = Customs Tariff 2026/27 published by the Department of Customs = FY 2083/84 BS.
-TITLE = 'HS Code Nepal & Nepal Customs Tariff 2083/84 | Customs Nepal'
-DESC = ('HS code search for the official Nepal Customs Tariff 2083/84 (2026/27): import duty (bhansar rate), SAARC rate, '
-        '13% VAT and landed cost for all 6,340 lines.')      # <= 160 characters: shown whole in results
+# Dec 2026 (3 months): "hs code" 738 impr. at 4.7 with 4 clicks, "hs code nepal" 698 at 5.2 — a title that reads as the
+# answer to "hs code nepal" first, then the tariff year; <= 60 / 155 characters so neither is cut.
+TITLE = 'HS Code Nepal: Search Customs Duty & Tariff 2083/84'
+DESC = ('Find the HS code and customs duty (bhansar dar, भन्सार दर) of any product imported into Nepal: all 6,340 lines of '
+        'the 2083/84 tariff, SAARC rate and VAT.')
+assert len(TITLE) <= 60 and len(DESC) <= 155, (len(TITLE), len(DESC))
 OGIMG = SITE + '/og.png'
 TODAY = datetime.date.today().isoformat()
 # Google Search Console HTML-tag verification (optional fallback; GA4 verification needs none).
