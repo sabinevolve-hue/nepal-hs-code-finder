@@ -316,6 +316,20 @@ standalone About, Contact or Terms page. Its privacy policy also had no advertis
 
 Next: once Google has re-crawled (2–3 weeks after deploy), request a review in AdSense → Sites → customsnepal.com.
 
+## SEO rank plan 1 (Dec 2026)
+
+Driven by Search Console (3 months to Dec 2026) and the AdSense "low value content" rejection:
+
+- `/tariff` is the landing page for "custom tariff nepal 2083/84 pdf" / "bhansar rate 2083 pdf": official PDF links are
+  read from `data/sources/customs_files.csv` (the build fails if the 2026-27 tariff PDF disappears from it).
+- `/guides/custom-duty-in-nepal-how-it-is-calculated`: worked examples are computed, and the build stops if an example
+  stops matching the integrated tariff's total effective rate.
+- `scripts/taxcalc.py` is the one copy of the duty → excise → fees → VAT arithmetic for static pages (same order as
+  `calc()` in `src.html`). Pages use it only when it reproduces `data/integrated.json`'s own total for the line
+  (`taxcalc.agrees`); otherwise they fall back to duty + 13% VAT.
+- Import-duty product and name pages open with a paragraph written from the line's own data and show the line's
+  green tax / excise / VAT exemption. Customs-office pages lead with "<name> Customs Office" and the Nepali name.
+
 ## Cloudflare hosting (moving from Vercel, Nov 2026)
 
 Vercel's free plan allows 1M requests a month and the Vercel sites passed 2M a month (Nov 2026). Both sites in this
