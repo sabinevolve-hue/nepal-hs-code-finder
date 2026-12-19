@@ -22,6 +22,7 @@ import textfit
 import links
 import family
 import unitvalue
+import taxcalc
 from statsfields import IMP_VALUE, IMP_UNIT, IMP_DESC, IMP_PARTNERS, IMP_NPARTNERS, TARIFF_FY, TARIFF_FY_AD, validate_import_rows, slug, clean_name
 
 root = pathlib.Path(__file__).resolve().parents[1]
@@ -171,6 +172,8 @@ for raw, imp in IMPORTS.items():
         continue
     items.append((code, row, imp, valf))
 items.sort(key=lambda x: -x[3])
+RANK = {c: i + 1 for i, (c, *_rest) in enumerate(items)}
+CHIMP = {int(r[0]): float(r[2] or 0) for r in STATS.get('chapters', []) if str(r[0]).isdigit() or isinstance(r[0], int)}
 
 # Build-time data check: fail the build rather than publish a page whose numbers contradict each other.
 _errs = validate_import_rows({c: imp for c, _, imp, _ in items}, STATS)
@@ -204,35 +207,46 @@ def top_sources(imp):
     return out
 
 
-def example_table(gen, gen_d, saarc, saarc_d):
-    def calc(rate):
-        duty = EXBASE * rate / 100.0
-        vat = (EXBASE + duty) * VAT
-        return duty, vat, EXBASE + duty + vat
-    dg, vg, tg = calc(gen)
-    body = ('<tr><td>General (any origin)</td><td>%s</td><td>%s</td><td>%s</td><td><b>%s</b></td></tr>'
-            % (gen_d, rsplain(dg), rsplain(vg), rsplain(tg)))
+def _calc(code, rate):
+    """Worked figures for one origin's duty rate: the integrated tariff's excise, fees and VAT status when its total agrees
+    with our arithmetic (taxcalc.py, same as the calculator), otherwise duty + 13% VAT on (CIF + duty)."""
+    b = taxcalc.breakdown(code, rate, EXBASE)
+    if b is not None and taxcalc.agrees(b):
+        return b['duty'], b['excise'] + sum(f[2] for f in b['fees']), b['vat'], b['landed'], b
+    duty = EXBASE * rate / 100.0
+    vat = (EXBASE + duty) * VAT
+    return duty, 0.0, vat, EXBASE + duty + vat, None
+
+
+def example_table(code, gen, gen_d, saarc, saarc_d):
+    rows = [('General (any origin)', gen, gen_d)]
     if saarc is not None and saarc != gen:
-        ds, vs, ts = calc(saarc)
-        body += ('<tr><td>India &amp; SAARC (with SAFTA certificate of origin)</td><td>%s</td><td>%s</td><td>%s</td><td><b>%s</b></td></tr>'
-                 % (saarc_d, rsplain(ds), rsplain(vs), rsplain(ts)))
+        rows.append(('India &amp; SAARC (with SAFTA certificate of origin)', saarc, saarc_d))
+    calcs = [(lab, d) + _calc(code, r) for lab, r, d in rows]
+    other = any(c[3] > 0 for c in calcs)
+    exempt = all(c[6] is not None and not c[6]['vat_rate'] for c in calcs)
+    body = ''.join('<tr><td>%s</td><td>%s</td><td>%s</td>%s<td>%s</td><td><b>%s</b></td></tr>'
+                   % (lab, d, rsplain(du), ('<td>%s</td>' % rsplain(ot)) if other else '', 'Exempt' if exempt else rsplain(va), rsplain(la))
+                   for lab, d, du, ot, va, la, _ in calcs)
     return ('<div class="tscroll"><table class="tbl"><thead><tr><th>Origin</th><th>Customs duty</th>'
-            '<th>Duty amount</th><th>VAT (13%)</th><th>Landed cost</th></tr></thead><tbody>'
-            + body + '</tbody></table></div>')
+            '<th>Duty amount</th>%s<th>VAT (13%%)</th><th>Landed cost</th></tr></thead><tbody>'
+            % ('<th>Excise &amp; fees</th>' if other else '') + body + '</tbody></table></div>')
 
 
-def cost_stack(gen, gen_d, saarc, saarc_d):
-    """The worked example as a picture: one bar per origin, split into goods, customs duty and VAT."""
+def cost_stack(code, gen, gen_d, saarc, saarc_d):
+    """The worked example as a picture: one bar per origin, split into goods, customs duty, other taxes and VAT."""
     def row(label, rate):
-        duty = EXBASE * rate / 100.0; vat = (EXBASE + duty) * VAT; tot = EXBASE + duty + vat
+        duty, oth, vat, tot, _ = _calc(code, rate)
         seg = lambda cls, v, txt: '<i class="%s" style="flex:%.3f" title="%s">%s</i>' % (cls, max(v, 0.0001), txt, txt if v / tot > 0.09 else '')
-        return ('<div><div class="cs-l">%s<span>Landed cost %s</span></div><div class="cs-bar" role="img" aria-label="Goods %s, customs duty %s, VAT %s, landed cost %s">%s%s%s</div></div>'
-                % (label, rsplain(tot), rsplain(EXBASE), rsplain(duty), rsplain(vat), rsplain(tot),
-                   seg('c', EXBASE, 'Goods ' + rsplain(EXBASE)), seg('d', duty, 'Duty ' + rsplain(duty)) if duty > 0 else '', seg('v', vat, 'VAT ' + rsplain(vat))))
+        return ('<div><div class="cs-l">%s<span>Landed cost %s</span></div><div class="cs-bar" role="img" aria-label="Goods %s, customs duty %s%s, VAT %s, landed cost %s">%s%s%s%s</div></div>'
+                % (label, rsplain(tot), rsplain(EXBASE), rsplain(duty), (', excise and fees %s' % rsplain(oth)) if oth else '', rsplain(vat), rsplain(tot),
+                   seg('c', EXBASE, 'Goods ' + rsplain(EXBASE)), seg('d', duty, 'Duty ' + rsplain(duty)) if duty > 0 else '',
+                   seg('o', oth, 'Excise & fees ' + rsplain(oth)) if oth > 0 else '', seg('v', vat, 'VAT ' + rsplain(vat)) if vat > 0 else ''))
     o = '<div class="cstack">' + row('General rate (%s)' % gen_d, gen)
     if saarc is not None and saarc != gen:
         o += row('India &amp; SAARC with SAFTA certificate (%s)' % saarc_d, saarc)
-    return o + '</div><div class="cs-key"><span><i class="c"></i>Goods (CIF value)</span><span><i class="d"></i>Customs duty</span><span><i class="v"></i>VAT 13%</span></div>'
+    return o + ('</div><div class="cs-key"><span><i class="c"></i>Goods (CIF value)</span><span><i class="d"></i>Customs duty</span>'
+                '<span><i class="o"></i>Excise &amp; fees</span><span><i class="v"></i>VAT 13%</span></div>')
 
 
 _CONNECT = {'of', 'on', 'with', 'for', 'from', 'by', 'to', 'in', 'at', 'than', 'whether', 'containing', 'excluding', 'including'}
@@ -255,6 +269,7 @@ def clip_name(name, limit):
 def product_page(code, row, imp, val):
     name = clean_name(imp[0] if imp and imp[0] else row[1])
     dotted = row[0]
+    code8dot = dotted
     gen, gen_d, gen_free = rate_info(row[5])
     saarc, saarc_d, saarc_free = rate_info(row[4])
     numeric = gen is not None
@@ -271,7 +286,11 @@ def product_page(code, row, imp, val):
         title = clip_name(nm, max(18, 65 - len(tail))) + tail
     gtxt = gen_d if gen_d != '—' else 'the statutory rate'
     stxt = saarc_d if saarc_d != '—' else 'the SAARC rate'
-    lead = 'Nepal customs duty on %s (HS %s): %s general, %s with SAFTA, plus 13%% VAT. Landed-cost example and import figures.'
+    _db = _calc(dotted, gen)[4] if gen is not None else None
+    _vt = ('plus 13%% VAT' if _db is None or (_db['vat_rate'] and not _db['fees'] and not _db['excise']) else
+           ('VAT-exempt' if not _db['vat_rate'] and not _db['fees'] and not _db['excise'] else
+            '%s%%%% tax in all' % ('%.2f' % _db['effective']).rstrip('0').rstrip('.')))
+    lead = 'Nepal customs duty on %s (HS %s): %s general, %s with SAFTA, ' + _vt + '. Landed-cost example and import figures.'
     room = 158 - len(lead % ('', dotted, gtxt, stxt))
     desc = lead % (textfit.clip_words(name, max(24, room)), dotted, gtxt, stxt)
     desc = textfit.fit_desc(desc)
@@ -282,7 +301,14 @@ def product_page(code, row, imp, val):
         ans = "The customs duty on %s (HS %s) is %s (general)." % (name, dotted, ('free — 0%' if gen_free else gen_d))
         if saarc_d != '—' and saarc_d != gen_d:
             ans += " From India or another SAARC country under SAFTA, with a certificate of origin, it is %s." % ('free' if saarc_free else saarc_d)
-        ans += " On top of customs duty, 13% VAT applies on the CIF value plus duty."
+        _fb = _calc(dotted, gen)[4] if gen is not None else None
+        if _fb is not None:
+            _ex = (['%g%% excise duty' % _fb['excise_rate']] if _fb['excise'] else []) + ['a %g%% %s' % (r, l) for l, r, _ in _fb['fees']]
+            ans += (" The integrated tariff adds %s." % ' and '.join(_ex)) if _ex else ''
+            ans += (" The line is VAT-exempt." if not _fb['vat_rate']else " 13%% VAT is charged on the CIF value plus duty%s." % (' and these taxes' if _ex else ''))
+            ans += " In all, the tax is %s of the CIF value." % (('%.2f' % _fb['effective']).rstrip('0').rstrip('.') + '%')
+        else:
+            ans += " On top of customs duty, 13% VAT applies on the CIF value plus duty."
         faq["mainEntity"].append({"@type": "Question",
             "name": "What is the customs duty on %s in Nepal?" % name,
             "acceptedAnswer": {"@type": "Answer", "text": ans}})
@@ -293,16 +319,46 @@ def product_page(code, row, imp, val):
 
     out = [page_head(title, desc, path, bc, extra_ld=[faq]), crumb_html(bc)]
     out.append('<h1>Customs duty on %s in Nepal</h1>' % esc(name))
-    lede = '<b>%s</b> is classified under HS code <b>%s</b> (chapter %s, %s). ' % (esc(name), esc(dotted), esc(ch2), esc(chap_title(ch2)))
+    # Opening paragraph built from this line's own data (Dec 2026, AdSense "low value content"): heading, rates,
+    # line-specific taxes, how much Nepal imported, its rank and share of the chapter, and the main supplier.
+    head4 = dotted[:2] + '.' + dotted[2:4]
+    htitle = (TARIFF.get('heads', {}).get(head4) or [''])[0]
+    gb = _calc(dotted, gen)[4] if numeric else None
+    def _short(t, n):
+        t = ' '.join(str(t).split(';')[0].split())
+        if len(t) <= n:
+            return t
+        cut = t[:n].rsplit(',', 1)[0]
+        return cut if len(cut) >= 25 else textfit.clip_words(t, n)
+    lede = '<b>%s</b> is HS <b>%s</b> in the Nepal tariff, under heading %s%s (chapter %s, %s). ' % (
+        esc(name), esc(dotted), esc(head4), (' — ' + esc(_short(htitle, 90))) if htitle else '', esc(ch2), esc(_short(chap_title(ch2), 70)))
     if gen_free:
-        lede += 'It is imported <b>duty-free</b> (0% customs duty), plus <b>13% VAT</b> on the CIF value.'
+        lede += 'Its customs duty is <b>nil</b> (free)'
     elif gen_d != '—':
-        lede += 'It attracts <b>%s customs duty</b> (general)' % esc(gen_d)
-        if saarc_d != '—' and saarc_d != gen_d:
-            lede += ', or <b>%s</b> from India &amp; SAARC under SAFTA' % esc(saarc_d)
-        lede += ', plus <b>13% VAT</b> on the CIF value and duty.'
+        lede += 'It pays <b>%s customs duty</b>%s' % (esc(gen_d), '' if numeric else ' (a specific rate)')
+    if saarc_d not in ('—', gen_d):
+        lede += ', or <b>%s</b> from India and other SAARC countries under SAFTA' % ('nil' if saarc_free else esc(saarc_d))
+    elif saarc_d == gen_d and gen_d != '—':
+        lede += ', the same for SAARC origin'
+    if gb is not None:
+        extra = (['%g%% excise' % gb['excise_rate']] if gb['excise'] else []) + ['a %g%% %s' % (r, l) for l, r, _ in gb['fees']]
+        vat_txt = (' and no VAT (the line is VAT-exempt)' if not gb['vat_rate'] else
+                   (' and 13% VAT on the running total' if extra else ', plus 13% VAT on the CIF value and duty'))
+        lede += ('%s%s; in all, <b>%s of the CIF value</b>. '
+                 % ((', plus ' + ' and '.join(extra)) if extra else '', vat_txt, ('%.2f' % gb['effective']).rstrip('0').rstrip('.') + '%'))
     else:
-        lede += 'See its duty rate and a landed-cost note below.'
+        lede += ', plus 13% VAT on the CIF value and duty. '
+    rank_i = RANK.get(code)
+    share = (100.0 * val / CHIMP[int(ch2)]) if CHIMP.get(int(ch2)) else None
+    srcs0 = top_sources(imp)
+    lede += 'Nepal imported <b>%s</b> of it in FY %s' % (rsf(val), esc(FY))
+    if rank_i and rank_i <= 500:
+        lede += ' — no. %d of the %s products on this site by import value' % (rank_i, format(len(items), ','))
+    if share is not None and 0.5 <= share <= 100:
+        lede += ', %.0f%% of everything imported under chapter %s' % (share, esc(ch2))
+    if srcs0 and srcs0[0][1] and val:
+        lede += '; %s supplied %.0f%%' % (esc(srcs0[0][0]), 100.0 * srcs0[0][1] / val)
+    lede += '.'
     out.append('<p class="lede">%s</p>' % lede)
 
     out.append('<div class="exstats">'
@@ -316,18 +372,29 @@ def product_page(code, row, imp, val):
         out.append('<h2 class="sec">Landed cost — worked example</h2>')
         out.append('<p>For a shipment with a <b>CIF value of %s</b> (cost + insurance + freight to the Nepal border), '
                    'the customs duty and VAT work out as:</p>' % rsplain(EXBASE))
-        out.append(cost_stack(gen, gen_d, saarc, saarc_d))
-        out.append(example_table(gen, gen_d, saarc, saarc_d))
+        out.append(cost_stack(code8dot, gen, gen_d, saarc, saarc_d))
+        out.append(example_table(code8dot, gen, gen_d, saarc, saarc_d))
         if saarc is not None and 0 <= saarc < gen:
-            saving = EXBASE * (gen - saarc) / 100.0
-            saving += saving * VAT
+            saving = _calc(dotted, gen)[3] - _calc(dotted, saarc)[3]
             out.append('<div class="note">Importing from <b>India or SAARC</b> under SAFTA (with a certificate of origin) '
-                       'cuts the duty from %s to %s — about <b>%s</b> less on this %s example, once the VAT on the saved '
-                       'duty is counted. <a href="/safta">How SAFTA &amp; the certificate of origin work →</a></div>'
+                       'cuts the duty from %s to %s — about <b>%s</b> less on this %s example, once the taxes charged on the '
+                       'saved duty are counted. <a href="/safta">How SAFTA &amp; the certificate of origin work →</a></div>'
                        % (gen_d, saarc_d, rsplain(saving), rsplain(EXBASE)))
-        out.append('<p class="trkhint">Excise duty, the road-development fee and other charges apply to specific goods '
-                   '(vehicles, alcohol, tobacco, petroleum…) and are not in the figure above. '
-                   '<a href="/calculator">Open the full calculator →</a></p>')
+        gb = _calc(dotted, gen)[4]
+        if gb is not None:
+            bits = (['%g%% excise duty' % gb['excise_rate']] if gb['excise'] else []) + ['%g%% %s' % (r, l) for l, r, _ in gb['fees']]
+            sep = ['%g%% %s, collected separately' % (r, l) for l, r in gb['separate']]
+            txt = ('The integrated tariff adds %s on this line, included in the figures above.' % ' and '.join(bits)) if bits else \
+                  'The integrated tariff lists no excise duty or special fee on this line.'
+            if not gb['vat_rate']:
+                txt += ' The line is VAT-exempt.'
+            if sep:
+                txt += ' Also payable: %s.' % '; '.join(sep)
+            txt += ' Total tax on CIF: <b>%s</b>.' % (('%.2f' % gb['effective']).rstrip('0').rstrip('.') + '%')
+        else:
+            txt = ('Excise duty and special fees for this line are not included in the figure above.')
+        out.append('<p class="trkhint">%s <a href="/calculator">Open the full calculator →</a> · '
+                   '<a href="/guides/custom-duty-in-nepal-how-it-is-calculated">How it is calculated</a></p>' % txt)
     elif gen_d != '—':
         out.append('<h2 class="sec">Duty on this product</h2>')
         out.append('<div class="note">This product carries a <b>specific duty</b> — <b>%s</b> — rather than a flat '
@@ -396,9 +463,9 @@ def product_page(code, row, imp, val):
 paths = [product_page(code, row, imp, val) for code, row, imp, val in items]
 
 # ---------------- hub ----------------
-hub_title = 'Customs Duty in Nepal: Import Duty by Product | Customs Nepal'      # wording follows Search Console queries, Nov 2026
-hub_desc = ('Customs duty on everything Nepal imports, product by product: general and India/SAARC (SAFTA) duty, '
-            '13% VAT and a worked landed-cost example for each. The products Nepal actually imports, ranked by value.')
+hub_title = 'Import Duty in Nepal %s: Customs Duty by Product' % TY      # Dec 2026: "import duty in nepal", "custom duty in nepal"
+hub_desc = ('Customs duty (bhansar dar) on everything Nepal imports, product by product: general and SAARC duty, VAT and a '
+            'worked landed-cost example for each.')
 bc = [('Home', '/'), ('Import duty', '')]
 out = [page_head(hub_title, hub_desc, '/import-duty', bc), crumb_html(bc)]
 out.append('<h1>Customs duty in Nepal, product by product</h1>')
