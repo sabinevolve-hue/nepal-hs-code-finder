@@ -526,8 +526,174 @@ the Finance Act, so check them again for each new fiscal year (see <a href="/tar
 2083/84</a>).</p>
 '''),
     sources=['tariff', 'mof', 'itatar', 'doc', 'ird'],
-    related=[('/calculator', 'Landed-cost calculator'), ('/insights/effective-tax-rate-by-product-group', 'Effective tax rate by product group'),
+    related=[('/guides/custom-duty-in-nepal-how-it-is-calculated', 'How custom duty is calculated, with examples'),
+             ('/calculator', 'Landed-cost calculator'), ('/insights/effective-tax-rate-by-product-group', 'Effective tax rate by product group'),
              ('/duty-free', 'Duty-free goods'), ('/safta', 'SAFTA lower duty')],
+))
+
+# ---------------------------------------------------------------------------------------------------- duty calculation
+# "custom duty in nepal" (Search Console, Dec 2026: 170 impressions at position 18.5; "import duty in nepal" 36 at 18.9).
+# Every rate in the worked examples is read from data/tariff.json + data/integrated.json via taxcalc.py, and the build
+# stops if the arithmetic stops reproducing the integrated tariff's own total effective rate for an example line.
+import taxcalc
+from statsfields import IMP_VALUE
+
+_STATS = json.loads((root / 'data/stats.json').read_text(encoding='utf-8'))
+_TROW = {r[0]: r for r in ROWS}
+
+
+def _rs(v):
+    s = str(int(round(v)))
+    return 'Rs ' + ((re.sub(r'\B(?=(\d{2})+(?!\d))', ',', s[:-3]) + ',' + s[-3:]) if len(s) > 3 else s)
+
+
+def _pc(v):
+    return ('%.2f' % v).rstrip('0').rstrip('.') + '%'
+
+
+def _cap(t):
+    return t[:1].upper() + t[1:]
+
+
+EXAMPLES = [   # (HS code, plain name, product page)
+    ('8517.13.00', 'a smartphone', '/import-duty/mobile'),
+    ('8528.72.91', 'a colour TV up to 48 inches (assembled)', '/import-duty/tv'),
+    ('7108.13.00', 'gold in semi-manufactured form (non-monetary)', '/import-duty/gold'),
+    ('8450.11.00', 'a fully-automatic washing machine (up to 10 kg)', '/import-duty/washing-machine'),
+]
+
+
+def _example(code, name, page, n):
+    r = _TROW[code]
+    b = taxcalc.breakdown(code, r[5])
+    if not taxcalc.agrees(b):
+        raise SystemExit('guides_pages: worked example %s no longer matches the integrated tariff total' % code)
+    steps = ['<li><b>CIF value:</b> %s</li>' % _rs(b['cif']),
+             '<li><b>Customs duty</b> at %s of CIF: <b>%s</b></li>' % ('0% (free)' if not b['rate'] else _pc(b['rate']), _rs(b['duty']))]
+    base = 'CIF + duty'
+    others = ([('excise duty', b['excise_rate'], b['excise'])] if b['excise'] else []) + b['fees']
+    for label, rate, amt in others:
+        steps.append('<li><b>%s</b> at %s of (%s): <b>%s</b></li>' % (_cap(label), _pc(rate), base, _rs(amt)))
+        base += ' + ' + label.replace(' duty', '')
+    if b['vat_rate']:
+        steps.append('<li><b>VAT</b> at 13%% of (%s): <b>%s</b></li>' % (base, _rs(b['vat'])))
+    else:
+        steps.append('<li><b>VAT:</b> none — the integrated tariff lists this line as VAT-exempt</li>')
+    steps.append('<li><b>Total taxes: %s</b> (%s of the CIF value) — landed cost before local charges <b>%s</b></li>'
+                 % (_rs(b['total_tax']), _pc(b['effective']), _rs(b['landed'])))
+    saarc = taxcalc.duty_pct(r[4])
+    note = ''
+    if saarc is not None and saarc != b['rate']:
+        note = ('<p>From India or another SAARC country with a SAFTA certificate of origin the customs duty on this line is %s '
+                'instead of %s.</p>' % (_pc(saarc), _pc(b['rate'])))
+    trade = ''
+    imp = _STATS['imports'].get(code.replace('.', ''))
+    if imp:
+        try:
+            val, rev = float(imp[IMP_VALUE]), float(imp[4])
+        except (TypeError, ValueError, IndexError):
+            val = rev = 0.0
+        # only when the collected share agrees with the computed rate: otherwise exemptions or concessions are at work
+        if val > 0 and rev > 0 and abs(100.0 * rev / val - b['effective']) <= 1.0:
+            trade = ('<p>A real-world check: in FY %s Nepal imported %s worth of goods under HS %s, and customs collected '
+                     '%s on them — %.1f%% of the value, in line with the rate above.</p>'
+                     % (_STATS.get('fy', ''), k.money(val), code, k.money(rev), 100.0 * rev / val))
+    extra = (' and ' + ', '.join('a %s %s' % (_pc(rt), lb) for lb, rt, _ in others)) if others else ''
+    vat_bit = '' if b['vat_rate'] else ', and no VAT'
+    html_ = ('<h3>Example %d: %s (HS %s)</h3>'
+             '<p>%s has a general customs duty of %s in the %s tariff%s%s.</p><ol>%s</ol>%s%s'
+             '<p><a href="%s">Every HS line and rate for this product &rarr;</a></p>'
+             % (n, esc(_cap(name)), code, esc(_cap(name)), 'nil' if not b['rate'] else _pc(b['rate']), TARIFF_FY,
+                extra, vat_bit, ''.join(steps), note, trade, page))
+    return html_, b
+
+
+_ex = [_example(c, nm, pg, i + 1) for i, (c, nm, pg) in enumerate(EXAMPLES)]
+_mob, _tv, _gold, _wm = [b for _, b in _ex]
+DUTY_FAQ = [
+    ('How is custom duty calculated in Nepal?',
+     'Customs duty is a percentage of the CIF value (cost, insurance and freight to the Nepal border) converted into rupees. '
+     'Excise duty, where it applies, is charged on the CIF value plus customs duty; special fees such as the green tax are '
+     'charged on the running total; and 13% VAT is charged last, on the CIF value plus all of those taxes.'),
+    ('Is VAT in Nepal charged on the CIF value or on CIF plus duty?',
+     'On CIF plus duty. VAT at 13%% is calculated on the CIF value plus customs duty, excise and any special fees, so it is '
+     'more than 13%% of the invoice. %s of the %s tariff lines are VAT-exempt.' % (F['vatx'], F['lines'])),
+    ('What is the total tax on a mobile phone imported into Nepal?',
+     'Smartphones (HS 8517.13.00) have nil customs duty in the %s tariff, but the integrated tariff adds a %s green tax and '
+     '13%% VAT, so the total is %s of the CIF value: %s on a %s shipment.'
+     % (TARIFF_FY, _pc(_mob['fees'][0][1]), _pc(_mob['effective']), _rs(_mob['total_tax']), _rs(_mob['cif']))),
+    ('What is the custom duty on gold in Nepal?',
+     'Non-monetary gold in semi-manufactured form (HS 7108.13.00) carries %s customs duty in the %s tariff, and the '
+     'integrated tariff lists it as VAT-exempt, so the tax is %s of the CIF value.' % (_pc(_gold['rate']), TARIFF_FY, _pc(_gold['effective']))),
+    ('Is there a calculator for Nepal import duty?',
+     'Yes. The free landed-cost calculator on customsnepal.com loads the duty, excise, fees and VAT for any HS code and '
+     'works out the rupee amounts for your invoice value, freight, insurance and exchange rate.'),
+]
+
+G.append(dict(
+    slug='custom-duty-in-nepal-how-it-is-calculated',
+    title='Custom duty in Nepal: how it is calculated',
+    seo_title='Custom Duty in Nepal: How It Is Calculated (with Examples)',
+    short='How custom duty is calculated',
+    seo_desc='How custom duty in Nepal is calculated: CIF value, duty, excise, green tax and 13% VAT, with 2083/84 '
+             'examples for mobile, TV, gold and washing machine.',
+    reviewed=('19 December 2026', '2026-12-19'),
+    dek='The formula customs uses for every import into Nepal — CIF value, customs duty, excise, fees and 13% VAT — '
+        'with worked examples for a mobile phone, a TV, gold and a washing machine.',
+    body=fill("""
+<p>Custom duty in Nepal — <span lang="ne">भन्सार महसुल</span>, often searched as <i>bhansar dar</i> — is only the first
+line of the tax bill on an import. The amount you pay at the border is built up in a fixed order, each tax on a base
+that already includes the ones before it. This guide sets out that order, then works through real lines of the
+%(ty)s (%(tyad)s) tariff so you can check a quote or a clearing agent's estimate yourself.</p>
+
+<h2>The formula, step by step</h2>
+<ol>
+<li><b>CIF value in rupees.</b> Start from the value of the goods delivered to the Nepal border: cost + insurance +
+freight (CIF). On FOB or EXW terms, add the freight and insurance you pay separately. Convert the foreign-currency value to
+rupees at the exchange rate customs applies on the day of the declaration. See
+<a href="/guides/customs-valuation-in-nepal">customs valuation</a>.</li>
+<li><b>Customs duty = duty rate × CIF.</b> The rate is the one printed for the 8-digit HS code: %(g0)s lines are free,
+and the rest pay 5%%, 10%%, 15%%, 20%%, 30%% or 80%%. Goods of SAARC origin with a SAFTA certificate can use the lower
+SAARC rate where there is one. %(specific)s lines charge a fixed amount per unit instead of, or as well as, a percentage.</li>
+<li><b>Excise duty = excise rate × (CIF + customs duty)</b>, on the %(ex)s lines that carry it.</li>
+<li><b>Special fees</b> — the green tax (%(gr)s lines), the road construction fee (%(ro)s lines), the clean-infrastructure
+fee and others — are charged on the running total. The agriculture reform fee is collected separately.</li>
+<li><b>VAT = 13%% × (CIF + customs duty + excise + fees).</b> %(vatx)s lines are VAT-exempt. A VAT-registered importer
+can usually claim this VAT back as input tax.</li>
+<li><b>Landed cost</b> = CIF + all of the above + your own costs (clearing agent, port and transit charges, inland
+transport), which are not customs taxes.</li>
+</ol>
+<div class="box"><p><b>The short version:</b> total tax = duty + excise + fees + 13%% VAT on (CIF + duty + excise + fees).
+On a line with 10%% duty and nothing else, that is 10%% + 13%% × 110%% = 24.3%% of CIF, not 23%%.</p></div>
+
+<h2>Worked examples with %(ty)s rates</h2>
+<p>Each example uses a CIF value of Rs 1,00,000 and the general (non-SAARC) rate. Customs duty comes from the Customs
+Tariff %(tyad)s; excise, fees and VAT from the integrated tariff. The totals match the integrated tariff's own
+"total effective rate" for each line.</p>
+""") + ''.join(h for h, _ in _ex) + """
+<h2>Why the duty rate alone does not tell you the cost</h2>
+<p>Compare the examples: smartphones pay nil duty but still carry %(mob)s in tax because of the green tax and VAT, while gold
+pays %(gold)s duty and nothing more because it is VAT-exempt. The excise, fees and VAT status of the exact 8-digit line all
+count. The same product can also sit on several lines with different totals: an assembled colour TV up to 48 inches pays
+%(tv)s in all, and the rate changes for larger screens and for unassembled sets.</p>
+
+<h2>Do it for your own product</h2>
+<ol>
+<li>Find the 8-digit HS code: search the product on the <a href="/">home page</a> or read
+<a href="/guides/how-to-find-the-right-hs-code">how to find the right HS code</a>.</li>
+<li>Open the <a href="/calculator">landed-cost calculator</a>, pick the code, and enter the invoice value, currency, exchange
+rate, freight and insurance. It loads the duty, excise, fees and VAT for that line and shows every step in rupees.</li>
+<li>For common goods the <a href="/import-duty">import duty by product</a> pages already show the worked figures — for example
+<a href="/import-duty/mobile">mobile</a>, <a href="/import-duty/tv">TV</a>, <a href="/import-duty/gold">gold</a>,
+<a href="/import-duty/laptop">laptop</a> and <a href="/import-duty/motorcycle">motorcycle</a>.</li>
+<li>Check the rate for the year you import in. This guide uses the %(ty)s tariff: see
+<a href="/tariff/2083-84-changes">what changed in 2083/84</a> and the <a href="/tariff">full tariff</a>.</li>
+</ol>
+""" % dict(mob=_pc(_mob['effective']), gold=_pc(_gold['rate']), tv=_pc(_tv['effective']), ty=TARIFF_FY),
+    faq=DUTY_FAQ,
+    sources=['tariff', 'mof', 'act', 'itatar', 'ird'],
+    related=[('/calculator', 'Landed-cost calculator'), ('/guides/taxes-on-imports-in-nepal', 'Every tax on imports, in order'),
+             ('/import-duty', 'Import duty by product'), ('/safta', 'SAFTA lower duty'), ('/duty-free', 'Duty-free goods')],
 ))
 
 # ---------------------------------------------------------------------------------------------------- render
@@ -548,19 +714,25 @@ def guide_page(g, i):
     path = '/guides/' + g['slug']
     bc = [('Home', '/'), ('Guides', '/guides'), (g['short'], '')]
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": g['title'], "description": g['dek'],
-          "datePublished": REVIEWED_ISO, "dateModified": REVIEWED_ISO, "inLanguage": "en",
+          "datePublished": g.get('reviewed', (0, REVIEWED_ISO))[1], "dateModified": g.get('reviewed', (0, REVIEWED_ISO))[1], "inLanguage": "en",
           "mainEntityOfPage": SITE + path,
           "author": {"@type": "Organization", "name": "Customs Nepal", "url": SITE + "/about"},
           "publisher": {"@type": "Organization", "name": "Customs Nepal", "url": SITE + "/",
                         "logo": {"@type": "ImageObject", "url": SITE + "/icon-512.png"}}}
-    head = k.page_head(g['title'] + ' | Customs Nepal', g['dek'], path, bc, extra_ld=[ld])
+    lds = [ld]
+    faq_html = ''
+    if g.get('faq'):
+        lds.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in g['faq']]})
+        faq_html = '<h2>Frequently asked questions</h2>' + ''.join('<h3>%s</h3><p>%s</p>' % (esc(q), esc(a)) for q, a in g['faq'])
+    head = k.page_head(g.get('seo_title') or (g['title'] + ' | Customs Nepal'), g.get('seo_desc') or g['dek'], path, bc, extra_ld=lds)
     srcs = ''.join('<li><a href="%s" target="_blank" rel="noopener noreferrer">%s</a></li>' % (SRC[s][1], esc(SRC[s][0])) for s in g['sources'])
     rel = ''.join('<li><a href="%s">%s</a></li>' % (h, esc(l)) for h, l in g['related'])
     others = ''.join('<li><a href="/guides/%s">%s</a></li>' % (o['slug'], esc(o['title'])) for o in G if o is not g)
     out = [head.replace('</head>', CSS + '</head>', 1), k.crumb_html(bc), '<article class="gd">',
            '<h1>%s</h1>' % esc(g['title']), '<p class="lede">%s</p>' % esc(g['dek']),
-           '<p class="by">By the %s · Reviewed %s · Guide %d of %d</p>' % (AUTHOR, REVIEWED, i + 1, len(G)),
-           g['body'],
+           '<p class="by">By the %s · Reviewed %s · Guide %d of %d</p>' % (AUTHOR, g.get('reviewed', (REVIEWED,))[0], i + 1, len(G)),
+           g['body'], faq_html,
            '<h2>Sources</h2><ul class="src">%s</ul>' % srcs,
            '<h2>Related on Customs Nepal</h2><ul>%s</ul>' % rel,
            '<h2>More guides</h2><ul>%s</ul>' % others,
