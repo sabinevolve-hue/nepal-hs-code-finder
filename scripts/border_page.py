@@ -1,7 +1,7 @@
 """/the-border — Nepal's customs gates drawn along the border, west to east, sized by the trade they handle.
 
-Build-time, stdlib only. Trade figures: world/data/offices_trade.json (Department of Customs FTS).
-Office directory: data/offices.json. The country outline is Natural Earth (world/data/worldmap.json).
+Build-time, stdlib only. Trade figures: data/trade/offices_trade.json (Department of Customs FTS).
+Office directory: data/offices.json. The country outline is Natural Earth (data/trade/worldmap.json).
 Gate positions are SCHEMATIC: each gate is placed by its approximate longitude (LON below) on the
 southern (India), northern (China) or inner (airport / dry port) line — the page says so.
 """
@@ -10,9 +10,9 @@ import pagekit as k
 from pagekit import esc, money, pub, root
 import viz
 
-T = json.loads((root / 'world/data/offices_trade.json').read_text(encoding='utf-8'))
+T = json.loads((root / 'data/trade/offices_trade.json').read_text(encoding='utf-8'))
 DIR = json.loads((root / 'data/offices.json').read_text(encoding='utf-8'))['offices']
-NPL = json.loads((root / 'world/data/worldmap.json').read_text(encoding='utf-8')).get('NPL', '')
+NPL = json.loads((root / 'data/trade/worldmap.json').read_text(encoding='utf-8')).get('NPL', '')
 FY = T['fy']
 norm = lambda s: re.sub(r'[^a-z0-9]', '', str(s or '').lower())
 ALIAS = {'dryport': 'chobhar'}

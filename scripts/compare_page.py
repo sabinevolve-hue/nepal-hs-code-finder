@@ -1,6 +1,6 @@
 """/compare — put two of Nepal's trading partners side by side (client-side, one static page).
 
-Build-time, stdlib only. Embeds a slim extract of world/data/country.json (partners that have a page);
+Build-time, stdlib only. Embeds a slim extract of data/trade/country.json (partners that have a page);
 the picker reads ?a=<slug>&b=<slug> so any comparison is a shareable link. Without JavaScript the page
 still shows the default pair as a plain table.
 """
@@ -9,7 +9,7 @@ import pagekit as k
 from pagekit import esc, money, pub, root
 import links
 
-CO = json.loads((root / 'world/data/country.json').read_text(encoding='utf-8'))
+CO = json.loads((root / 'data/trade/country.json').read_text(encoding='utf-8'))
 import statsfields as _sf; _sf.fix_country_names(CO)
 FY, YEARS = CO['fy'], CO.get('hist_years') or []
 D = {}

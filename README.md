@@ -72,7 +72,6 @@ scripts/
   shipping_pages.py /shipping hub + gateway/ICD node pages + /shipping/track tracker
   safta_page.py     /safta preferential-duty page (segments, rules of origin, how to claim)
   mount_world.py    mounts the /world SPA shell (canonical → world.customsnepal.com)
-  world_prerender.py world-src/* + world/data → 5,961 static pages, 404, sitemaps for world.customsnepal.com
 api/classify.js        Vercel serverless proxy to the Anthropic API for the assistant
 ```
 

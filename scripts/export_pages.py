@@ -16,10 +16,10 @@ root = pathlib.Path(__file__).resolve().parents[1]
 pub = root / 'public'
 (pub / 'export').mkdir(parents=True, exist_ok=True)
 
-NEP = json.loads((root / 'world/data/nepal.json').read_text(encoding='utf-8'))
-PROD = json.loads((root / 'world/data/prod.json').read_text(encoding='utf-8'))
-HS = json.loads((root / 'world/data/hs.json').read_text(encoding='utf-8'))
-TRADE = json.loads((root / 'world/data/trade.json').read_text(encoding='utf-8'))
+NEP = json.loads((root / 'data/trade/nepal.json').read_text(encoding='utf-8'))
+PROD = json.loads((root / 'data/trade/prod.json').read_text(encoding='utf-8'))
+HS = json.loads((root / 'data/trade/hs.json').read_text(encoding='utf-8'))
+TRADE = json.loads((root / 'data/trade/trade.json').read_text(encoding='utf-8'))
 HSDESC = {s[0]: s[1] for s in HS['subs']}
 ISO = {c['iso']: c['name'] for c in TRADE['countries']}
 
