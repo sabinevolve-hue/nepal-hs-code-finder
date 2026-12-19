@@ -19,7 +19,7 @@ esc = lambda s: html.escape(str(s), quote=True)
 
 def _facts():
     t = json.loads((root / 'data/tariff.json').read_text(encoding='utf-8'))
-    c = json.loads((root / 'world/data/country.json').read_text(encoding='utf-8'))
+    c = json.loads((root / 'data/trade/country.json').read_text(encoding='utf-8'))
     ytd = c.get('ytd') or {}
     return {'tv': t.get('v', ''), 'lines': len(t['rows']), 'fy': c['fy'], 'updated': c.get('updated', ''),
             'ytd': ('FY %s %s' % (ytd.get('fy', ''), ytd.get('label', '').split(' (')[0])) if ytd else '',

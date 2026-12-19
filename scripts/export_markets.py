@@ -17,7 +17,7 @@ from pagekit import esc, pub, root
 
 D = json.loads((root / 'data' / 'export_markets.json').read_text(encoding='utf-8'))
 YEARS = [str(y) for y in D['years']]; LAST, FIRST = YEARS[-1], YEARS[0]
-TRADE = json.loads((root / 'world' / 'data' / 'trade.json').read_text(encoding='utf-8'))
+TRADE = json.loads((root / 'data' / 'trade' / 'trade.json').read_text(encoding='utf-8'))
 NAME = {c['iso']: c['name'] for c in TRADE['countries']}
 NAME.update({'S19': 'Other Asia, not elsewhere specified', 'TWN': 'Taiwan'})
 PARTNER = {p.stem for p in (pub / 'trade-partner').glob('*.html')}

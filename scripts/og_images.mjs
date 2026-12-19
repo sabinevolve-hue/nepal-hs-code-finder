@@ -1,13 +1,13 @@
 // Share images (1200x630) for the trade-partner pages — one per partner + the hub.
 // OFFLINE step, like world_country.py: run after a new FTS drop, commit public/og/*.jpg.
 //   node scripts/og_images.mjs [path-to-playwright]      (not part of `npm run build`)
-// Every number comes from world/data/country.json (Department of Customs FTS); nothing is estimated.
+// Every number comes from data/trade/country.json (Department of Customs FTS); nothing is estimated.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pw = (await import(process.argv[2] || 'playwright')).default;
-const D = JSON.parse(fs.readFileSync(path.join(root, 'world/data/country.json'), 'utf8'));
+const D = JSON.parse(fs.readFileSync(path.join(root, 'data/trade/country.json'), 'utf8'));
 const out = path.join(root, 'public/og'); fs.mkdirSync(out, { recursive: true });
 const slug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

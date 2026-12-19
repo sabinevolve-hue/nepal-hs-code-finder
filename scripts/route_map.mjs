@@ -1,4 +1,4 @@
-// OFFLINE: South Asia base map for the shipping route diagram (world/data/route_map.json).
+// OFFLINE: South Asia base map for the shipping route diagram (data/trade/route_map.json).
 // Natural Earth 1:50m countries via world-atlas, Mercator fitted to the Nepal-gateway region. The file also
 // stores the projection's scale and translate so shipping_pages.py (Python, stdlib) can place ports itself:
 //   x = tx + k * lon_rad ;  y = ty - k * ln(tan(pi/4 + lat_rad/2))
@@ -20,6 +20,6 @@ for (const f of fc.features) {
   paths[a3] = d.replace(/(\d+\.\d)\d+/g, '$1');
 }
 const out = { source: 'Natural Earth 1:50m via world-atlas', w: W, h: H, k: proj.scale(), t: proj.translate(), paths };
-const dst = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'world', 'data', 'route_map.json');
+const dst = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'trade', 'route_map.json');
 fs.writeFileSync(dst, JSON.stringify(out));
 console.log('route_map.json', Object.keys(paths).join(' '), Math.round(fs.statSync(dst).size / 1024) + ' KB', 'k=' + proj.scale().toFixed(1));

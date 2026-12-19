@@ -1,4 +1,4 @@
-// OFFLINE step (not part of `npm run build`): builds world/data/worldmap.json — one SVG path per
+// OFFLINE step (not part of `npm run build`): builds data/trade/worldmap.json — one SVG path per
 // country (Natural Earth 110m via the `world-atlas` package, public domain), Natural Earth
 // projection fitted to 960x500, keyed by ISO-3. Re-run only if the map itself needs to change:
 //   npm i world-atlas topojson-client d3-geo i18n-iso-countries   (anywhere, e.g. a temp dir)
@@ -18,5 +18,5 @@ for (const f of fc.features) {
   const d = (gen(f) || '').replace(/(\d+\.\d)\d+/g, '$1');         // 1 decimal is plenty at this size
   if (d) out[a3] = d;
 }
-fs.writeFileSync('world/data/worldmap.json', JSON.stringify(out));
-console.log('worldmap.json:', Object.keys(out).length, 'countries,', Math.round(fs.statSync('world/data/worldmap.json').size / 1024), 'KB');
+fs.writeFileSync('data/trade/worldmap.json', JSON.stringify(out));
+console.log('worldmap.json:', Object.keys(out).length, 'countries,', Math.round(fs.statSync('data/trade/worldmap.json').size / 1024), 'KB');

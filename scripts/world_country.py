@@ -9,7 +9,7 @@ JSON it writes; country_pages.py (stdlib only) reads that JSON at build time.
           scripts/refresh.py or by hand from customs.gov.np). MAIN_FY is the latest COMPLETE year and
           drives every figure on the page; HIST_FYS add the per-partner trend; YTD_FY (optional) is the
           running year's latest cumulative workbook.
-  Output: world/data/country.json
+  Output: data/trade/country.json
 
 Yearly: bump MAIN_FY / HIST_FYS / YTD_*, then
   python3 scripts/world_country.py && node scripts/og_images.mjs <playwright>
@@ -28,14 +28,14 @@ def book(fy):
     return fs[-1] if fs else None
 
 XLSX = book(MAIN_FY)
-OUT = ROOT / 'world' / 'data' / 'country.json'
+OUT = ROOT / 'data' / 'trade' / 'country.json'
 FY = MAIN_FY.replace('-', '/')
 TOPN = 20          # top products kept per direction per partner
 TOPCH = 8          # top chapters kept per direction per partner
 PROD_MIN_TH = 100000.0   # keep product/chapter detail for partners whose total >= Rs 100M (value in Rs '000)
 
 # ---- partner name -> ISO3 + flag, built from the world trade dataset + aliases ----
-TRADE = json.loads((ROOT / 'world' / 'data' / 'trade.json').read_text(encoding='utf-8'))
+TRADE = json.loads((ROOT / 'data' / 'trade' / 'trade.json').read_text(encoding='utf-8'))
 NAME2ISO, ISO2FLAG = {}, {}
 for c in TRADE['countries']:
     NAME2ISO[c['name'].lower()] = c['iso']

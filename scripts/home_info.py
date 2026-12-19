@@ -2,7 +2,7 @@
 
 assemble.py calls build() and injects the HTML between <!--HOMEINFO--> markers in src.html and the CSS
 between /*HOMECSS*/ markers. Stdlib only; every figure is read from the same JSON the pages use
-(world/data/country.json, data/stats.json). The block sits under the search results container and is
+(data/trade/country.json, data/stats.json). The block sits under the search results container and is
 hidden by CSS while a search is active.
 """
 import json, html, pathlib, re
@@ -22,7 +22,7 @@ def build():
     import links
     from nav import GROUPS
     from sectors_def import SECTORS, member
-    CO = json.loads((root / 'world/data/country.json').read_text(encoding='utf-8'))
+    CO = json.loads((root / 'data/trade/country.json').read_text(encoding='utf-8'))
     S = json.loads((root / 'data/stats.json').read_text(encoding='utf-8'))
     FY, T = CO['fy'], CO['totals']
     imp, exp, rev = T['imp'], T['exp'], T.get('rev', 0)

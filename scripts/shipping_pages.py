@@ -609,10 +609,10 @@ out.append('<div class="note">Nepal’s sea access runs on the <b>Nepal–India 
            'Goods for China move overland instead — by road via Rasuwagadhi (Kerung) and Tatopani (Khasa) — not by '
            'sea.</div>')
 
-# ---- route map: ports, dry ports and the inland legs drawn on Natural Earth (world/data/route_map.json, offline) ----
+# ---- route map: ports, dry ports and the inland legs drawn on Natural Earth (data/trade/route_map.json, offline) ----
 def route_map():
     import math
-    f = root / 'world' / 'data' / 'route_map.json'
+    f = root / 'data' / 'trade' / 'route_map.json'
     if not f.exists():
         return ''
     M = json.loads(f.read_text(encoding='utf-8'))

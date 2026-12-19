@@ -9,7 +9,7 @@
 2. Every sitemap URL is a real page (its own file, not the SPA fallback) whose canonical is itself.
 3. Internal links on generated pages resolve to a real file, an SPA route, or a known rewrite —
    unknown paths return 404, so a broken link would be a real 404.
-4. Links to https://www.worldtradescope.com/... resolve to a prerendered page in world/, and every generated page
+4. Links to https://www.worldtradescope.com/... use an address that site serves, and every generated page
    with a footer carries the "Our other sites" block (www.worldtradescope.com + nepalpublicdata.com).
 
 Run last:  python3 scripts/check_pages.py
@@ -130,15 +130,24 @@ for href, where in sorted(bad_links.items()):
     errors.append('broken internal link %s (on %d pages, e.g. %s)' % (href, len(where), where[0]))
 
 # ---------------- 4. links to www.worldtradescope.com + "Our other sites" footer ----------------
-# Links into the world subdomain must hit a prerendered page in world/ (unknown world URLs are real 404s).
+# World Trade Scope is a separate site (its own repository). Links into it must use an address it serves:
+# a country profile (/trade/<name>), a country pair it publishes (/trade/<iso3>/<iso3>) or a top-level page.
+import sys as _sys; _sys.path.insert(0, str(root / 'scripts'))
+import world_urls as _wu
 WORLD_SITE = 'https://www.worldtradescope.com'
-wdir = root / 'world'
+_slugs = set(_wu.SLUG.values())
+_pairs = set(json.loads((root / 'data' / 'world' / 'deep.json').read_text(encoding='utf-8'))['pairs'])
+def _world_ok(p):
+    m = re.fullmatch(r'/trade/([a-z]{3})/([a-z]{3})', p)
+    if m: return (m[1].upper() + '-' + m[2].upper()) in _pairs and m[1] < m[2]
+    m = re.fullmatch(r'/trade/([a-z-]+)', p)
+    if m: return m[1] in _slugs or m[1] in ('pairs', 'latest', 'blocs', 'sanctions')
+    return p in ('', '/hs', '/trade', '/tariffs', '/opportunities', '/compare', '/about') or re.fullmatch(r'/hs/(code/\d{6}|chapter/\d{2})|/tariffs/[a-z-]+', p) is not None
 bad_world, no_block = {}, []
 for f in [pub / 'index.html'] + sorted(p for p in pub.rglob('*.html') if 'world' not in p.parts):
     h = f.read_text(encoding='utf-8')
     for href in set(re.findall(r'href="' + re.escape(WORLD_SITE) + r'(/[^"#?]*)', h)):
-        p = href.rstrip('/')
-        if not (p == '' or (wdir / (p.lstrip('/') + '.html')).is_file() or (wdir / p.lstrip('/')).is_file()):
+        if not _world_ok(href.rstrip('/')):
             bad_world.setdefault(href, []).append(str(f.relative_to(pub)))
     if '<footer' in h and not ('href="%s/"' % WORLD_SITE in h and 'href="https://nepalpublicdata.com/"' in h and 'Our other sites' in h):
         no_block.append(str(f.relative_to(pub)))
